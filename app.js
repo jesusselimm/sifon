@@ -3,9 +3,9 @@ const APP_URL = location.origin + location.pathname;
 const MSGS = {
   toilet: { e: "💧", i: "drop", t: "çişte",            tags: "droplet",          sent: "Çiş bildirildi" },
   poop:   { e: "💩", i: "toilet", t: "kakişte",            tags: "poop",             sent: "Kakiş bildirildi" },
-  out:    { e: "✅", i: "door-open", t: "tuvaletten çıktı",        tags: "white_check_mark", sent: "Çıktığın bildirildi" },
-  long:   { e: "📱", i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "iphone",           sent: "Uzun süreceği bildirildi" },
-  paper:  { e: "🧻", i: "toilet-paper", t: "kağıtsız kaldı, yardım!", tags: "rotating_light",   sent: "Yardım çağrıldı", prio: 5 },
+  out:    { e: "✅", i: "door-open", t: "tuvaletten çıktı",        tags: "door", sent: "Çıktığın bildirildi" },
+  long:   { e: "📱", i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "hourglass_flowing_sand",           sent: "Uzun süreceği bildirildi" },
+  paper:  { e: "🧻", i: "toilet-paper", t: "kağıtsız kaldı, yardım!", tags: "roll_of_paper",   sent: "Yardım çağrıldı", prio: 5 },
 };
 const INSIDE = ["toilet", "poop", "long", "paper"];
 
@@ -89,8 +89,8 @@ async function testNotify() {
   if (f.code.length < 8) { alert("Önce kodu gir ve kaydet."); return; }
   try {
     const r = await fetch(NTFY, { method: "POST", body: JSON.stringify({
-      topic: `${f.code}-${f.role}`, title: "🔔 Sifon", message: "Test bildirimi geldi. Her şey yolunda!",
-      tags: ["bell", "k_test"], click: APP_URL,
+      topic: `${f.code}-${f.role}`, title: "Sifon", message: "Test bildirimi geldi. Her şey yolunda!",
+      tags: ["bell"], click: APP_URL,
     }) });
     alert(r.ok ? "Gönderildi. ntfy'den bildirim geldiyse kurulum tamam." : "Gönderilemedi, tekrar dene.");
   } catch (e) { alert("Gönderilemedi. İnternet bağlantını kontrol et."); }
@@ -127,9 +127,10 @@ async function send(kind, el) {
       method: "POST",
       body: JSON.stringify({
         topic: topic(other(cfg.role)),
-        title: `${m.e} ${me}`,
+        title: me,
         message: `${me} ${m.t}`,
-        tags: [m.tags, "from_" + cfg.role, "k_" + kind],
+        // Tek etiket: ntfy bunu başlığın başına emoji olarak koyar, uygulama da türü bundan okur.
+        tags: [m.tags],
         priority: m.prio || 4,
         click: APP_URL,
       }),
@@ -153,7 +154,13 @@ function ago(sec) {
 async function loadLog() {
   try {
     const r = await fetch(`${NTFY}/${topic("a")},${topic("b")}/json?poll=1&since=12h`, { cache: "no-store" });
-    const kindOf = x => ((x.tags || []).find(t => t.startsWith("k_")) || "").slice(2);
+    const OLD_TAGS = { white_check_mark: "out", iphone: "long", rotating_light: "paper" };
+    const kindOf = x => {
+      const tags = x.tags || [], k = tags.find(t => t.startsWith("k_"));
+      if (k) return k.slice(2);
+      for (const t of tags) { const hit = Object.keys(MSGS).find(n => MSGS[n].tags === t) || OLD_TAGS[t]; if (hit) return hit; }
+      return "";
+    };
     const items = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l))
       .filter(x => x.event === "message" && MSGS[kindOf(x)]).sort((a, b) => b.time - a.time);
     // -a konusuna gideni ikinci kişi, -b'ye gideni birinci kişi gönderir
