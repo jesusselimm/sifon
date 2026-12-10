@@ -1,0 +1,35 @@
+# Sifon Tasarım Sistemi
+
+Banyo fayansı metaforu: zemin fayans ızgarası, her yüzey porselen bir parça ve derzin üstüne oturur. Tek gösterişli öğe sifon panelidir; geri kalan her şey sakin durur.
+
+## Katmanlar
+
+1. **Ham palet** (`tokens.css` üstü): `--mint-*`, `--petrol-*`, `--chrome-*`, `--duck-*`, `--red-*`. Bileşenler bunları doğrudan kullanmaz.
+2. **Anlamsal token'lar**: `--bg`, `--surface`, `--surface-key`, `--text`, `--text-soft`, `--strong`, `--accent`, `--danger*`, `--elev-*`. Koyu tema yalnız bu katmanı değiştirir (`prefers-color-scheme: dark`).
+3. **Bileşenler** (`components.css`): yalnız anlamsal token kullanır.
+
+## Token'lar
+
+| Grup | Değerler |
+|---|---|
+| Font | Display: Bagel Fat One · Gövde: Outfit 400/500/600 |
+| Yazı boyu | xs 13 · sm 14 · md 16 · lg 17 · xl 22 · 2xl 28 · 3xl 34 |
+| Boşluk | 4pt ızgara: 4 · 8 · 12 · 16 · 20 · 24 · 32 |
+| Köşe | sm 8 · md 14 · lg 22 · xl 26 · plate 34 |
+| Yükselti | "derz çıkıntısı": blur yok, aşağı doğru düz renkli gölge (`--elev-1/2/plate/key`) |
+| Hareket | fast 120ms · ripple 700ms · `prefers-reduced-motion` saygılı |
+
+## Bileşenler
+
+- **card / card--lg**: porselen yüzey
+- **flush-key / flush-key--big**: sifon tuşları, basınca 5px aşağı iner, su dalgası (ripple)
+- **plate**: flush-key'leri taşıyan panel
+- **tile / tile--danger**: küçük fayans aksiyonlar
+- **presence**: karşı tarafın kapı durumu, meşgulken `is-busy` ile ördek sarısı
+- **btn / btn--ghost / btn--sm**, **icon-btn**, **input**, **segmented**, **banner**, **status**, **log**, **code**
+
+## Kurallar
+
+- Sarı (`--accent`) yalnız "meşgul" ve "dikkat" anlamında kullanılır.
+- Kırmızı yalnız acil durum (kağıt bitti) ve hata içindir.
+- Yeni bileşen yeni renk getirmez; gerekirse önce anlamsal token eklenir, sonra iki temada da tanımlanır.

@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Sifon Tasarım Sistemi · bileşenler
+   Her bileşen yalnız tokens.css'teki anlamsal token'ları kullanır.
+   ========================================================================== */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100dvh; color: var(--text);
+  font: var(--fw-regular) var(--fs-md)/var(--lh-body) var(--font-body);
+  padding: max(var(--sp-6), env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--bg-grout) var(--grout-w), transparent var(--grout-w)),
+    linear-gradient(90deg, var(--bg-grout) var(--grout-w), transparent var(--grout-w));
+  background-size: var(--tile-size) var(--tile-size);
+  background-position: -2px -2px;
+  -webkit-user-select: none; user-select: none;
+}
+input, code { -webkit-user-select: text; user-select: text; }
+button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.hide { display: none !important; }
+.stack > * + * { margin-top: var(--sp-4); }
+.wrap { max-width: 420px; margin: 0 auto; }
+
+/* --- Typo ------------------------------------------------------------- */
+.t-brand { font-family: var(--font-display); font-size: 30px; line-height: 1; letter-spacing: .5px; }
+.t-title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-3xl); line-height: 1; margin: 0 0 var(--sp-2); }
+.t-heading { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
+.t-soft { color: var(--text-soft); }
+.t-xs { font-size: var(--fs-xs); }
+
+/* --- Card: porselen yüzey ---------------------------------------------- */
+.card { background: var(--surface); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--elev-1); }
+.card--lg { border-radius: var(--r-xl); padding: 22px 20px; box-shadow: var(--elev-2); }
+.card p { margin: 0 0 6px; }
+
+/* --- Icon button ------------------------------------------------------- */
+.icon-btn {
+  width: 42px; height: 42px; border-radius: 12px; background: var(--surface);
+  box-shadow: 0 2px 0 var(--ledge-color); font-size: 18px; display: grid; place-items: center;
+}
+.icon-btn:active { transform: translateY(2px); box-shadow: none; }
+
+/* --- Button ------------------------------------------------------------ */
+.btn {
+  width: 100%; padding: 15px; border-radius: 16px; font: var(--fw-semibold) var(--fs-lg) var(--font-body);
+  background: var(--strong); color: var(--text-on-strong); transition: transform var(--dur-fast) var(--ease);
+}
+.btn:active { transform: scale(.98); }
+.btn--ghost { background: var(--surface-sunk); color: var(--text); border: 2px solid var(--border); }
+.btn--sm { width: auto; padding: 9px 14px; font-size: var(--fs-sm); border-radius: 12px; }
+
+/* --- Field ------------------------------------------------------------- */
+.label { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); margin: var(--sp-4) 0 6px; }
+.input {
+  width: 100%; padding: 13px 14px; border-radius: var(--r-md); border: 2px solid var(--border);
+  background: var(--surface-sunk); color: var(--text); font: var(--fw-medium) var(--fs-md) var(--font-body);
+}
+.input:focus { outline: none; border-color: var(--strong); }
+.row { display: flex; gap: 10px; }
+.row > div { flex: 1; min-width: 0; }
+.dice { flex: 0 0 52px; border-radius: var(--r-md); background: var(--accent); font-size: 20px; }
+
+/* --- Segmented --------------------------------------------------------- */
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.segmented button {
+  padding: 13px; border-radius: var(--r-md); border: 2px solid var(--border); background: var(--surface-sunk);
+  font-weight: var(--fw-semibold); font-size: 15px;
+}
+.segmented button[aria-pressed="true"] { border-color: var(--strong); background: var(--strong); color: var(--text-on-strong); }
+
+/* --- Presence: karşı tarafın kapısı ------------------------------------ */
+.presence { display: flex; align-items: center; gap: 14px; padding: var(--sp-4) 18px; }
+.presence__door {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 22px; background: var(--soft-accent); transition: background var(--dur-fast);
+}
+.presence.is-busy .presence__door { background: var(--accent); }
+.presence b { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-lg); }
+.presence small { color: var(--text-soft); font-size: var(--fs-sm); }
+
+/* --- Flush plate: sistemin imza bileşeni ------------------------------- */
+.plate { background: var(--surface-plate); border-radius: var(--r-plate); padding: 18px; box-shadow: var(--elev-plate); }
+.plate__keys { display: grid; grid-template-columns: 2fr 3fr; gap: var(--sp-3); height: 240px; }
+.flush-key {
+  border-radius: var(--r-lg); background: var(--surface-key); position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: var(--sp-4);
+  text-align: left; box-shadow: var(--elev-key);
+  transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.flush-key:active, .flush-key.is-pressed { transform: translateY(5px); box-shadow: var(--elev-key-pressed); }
+.flush-key__ico { position: absolute; top: var(--sp-4); left: var(--sp-4); font-size: 30px; }
+.flush-key__lbl { font-family: var(--font-display); font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.flush-key__hint { font-size: var(--fs-xs); color: var(--text-soft); margin-top: var(--sp-1); }
+.flush-key--big .flush-key__ico { font-size: 44px; }
+.flush-key--big .flush-key__lbl { font-size: var(--fs-2xl); }
+
+.ripple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.ripple i {
+  position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%;
+  background: radial-gradient(circle, var(--ripple), transparent 70%);
+  animation: swirl var(--dur-ripple) ease-out forwards;
+}
+@keyframes swirl { to { transform: scale(14); opacity: 0; } }
+
+/* --- Tile action: küçük fayans tuşlar ---------------------------------- */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile {
+  background: var(--surface); border-radius: 16px; padding: var(--sp-3) 6px 10px;
+  font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.2; box-shadow: var(--elev-1);
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+}
+.tile span { font-size: 24px; }
+.tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge-color); }
+.tile--danger { background: var(--danger-surface); color: var(--danger-text); box-shadow: 0 3px 0 var(--danger-ledge); }
+
+/* --- Status line ------------------------------------------------------- */
+.status { text-align: center; min-height: 24px; margin: var(--sp-3) 0 var(--sp-1); font-weight: var(--fw-medium); color: var(--text-soft); }
+.status.is-error { color: var(--danger); }
+
+/* --- Log list ---------------------------------------------------------- */
+.score { display: flex; align-items: baseline; gap: 10px; margin-bottom: var(--sp-3); }
+.score .t-heading { flex: 1; }
+.tally { font-size: var(--fs-sm); color: var(--text-soft); }
+.tally b { color: var(--text); font-size: 18px; }
+.log { list-style: none; margin: 0; padding: 0; }
+.log li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-2); padding: 9px 0; border-top: 1px dashed var(--divider); font-size: 15px; }
+.log li:first-child { border-top: none; }
+.log .e { font-size: 18px; }
+.log time { color: var(--text-soft); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.log li.empty { display: block; color: var(--text-soft); padding: 6px 0; }
+
+/* --- Steps & code ------------------------------------------------------ */
+.steps { margin: 10px 0 0; padding-left: 22px; }
+.steps li { margin-bottom: 10px; }
+.code {
+  display: inline-block; margin-top: var(--sp-1); background: var(--soft-accent); padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm); font-size: var(--fs-sm); word-break: break-all; font-family: ui-monospace, Menlo, monospace;
+}
+
+/* --- Banner (uyarı şeridi) --------------------------------------------- */
+.banner { background: var(--accent); color: var(--accent-text); border-radius: var(--r-md); padding: var(--sp-3) 14px; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple i { animation: none; display: none; }
+  .flush-key, .tile, .btn { transition: none; }
+}

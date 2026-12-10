@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Sifon Tasarım Sistemi · token'lar
+   Katmanlar: 1) ham palet  2) anlamsal token  3) bileşenler (components.css)
+   Bileşenler yalnız anlamsal token kullanır; ham palete doğrudan dokunmaz.
+   ========================================================================== */
+
+:root {
+  /* 1 · HAM PALET ---------------------------------------------------------- */
+  --mint-50:  #f4f8f6;
+  --mint-100: #e6f3ec;
+  --mint-200: #cfe6dc;   /* fayans */
+  --mint-300: #b4d3c6;   /* derz */
+  --mint-400: #8fb8a8;
+  --petrol-300: #9cc0b6;
+  --petrol-500: #4f746d;
+  --petrol-700: #24504a;
+  --petrol-800: #1b3d38;
+  --petrol-900: #13403b;
+  --petrol-950: #0d2421;
+  --porcelain: #fbfcfa;
+  --chrome-100: #eef3f1;
+  --chrome-200: #e3ece8;
+  --chrome-300: #c9d8d2;
+  --duck-400: #ffc83d;   /* lastik ördek */
+  --duck-600: #b07d00;
+  --red-50:  #fff1f1;
+  --red-200: #f2c3c4;
+  --red-500: #e5484d;
+  --red-800: #8f1d22;
+
+  /* 2 · ANLAMSAL TOKEN (açık tema) ---------------------------------------- */
+  --bg:            var(--mint-200);
+  --bg-grout:      var(--mint-300);
+  --surface:       var(--porcelain);
+  --surface-sunk:  var(--mint-50);
+  --surface-key:   var(--chrome-200);
+  --surface-plate: linear-gradient(160deg, #ffffff, var(--chrome-100) 70%);
+  --border:        #dbe7e2;
+  --divider:       #d6e4de;
+  --text:          var(--petrol-900);
+  --text-soft:     var(--petrol-500);
+  --text-on-strong:var(--porcelain);
+  --strong:        var(--petrol-900);   /* birincil buton, seçili durum */
+  --accent:        var(--duck-400);     /* meşgul, dikkat */
+  --accent-text:   var(--petrol-900);
+  --soft-accent:   var(--mint-100);
+  --danger:        var(--red-500);
+  --danger-surface:var(--red-50);
+  --danger-text:   var(--red-800);
+  --danger-ledge:  var(--red-200);
+  --ripple:        rgba(110, 190, 170, .55);
+  --focus:         var(--petrol-900);
+
+  /* Gölge = "derz çıkıntısı": her yüzey fayansın üstüne oturur */
+  --ledge-color:   var(--mint-300);
+  --key-ledge:     var(--chrome-300);
+  --elev-1: 0 3px 0 var(--ledge-color);
+  --elev-2: 0 4px 0 var(--ledge-color);
+  --elev-plate: 0 1px 0 #fff inset, 0 10px 0 -2px var(--ledge-color), 0 18px 30px -12px rgba(19,64,59,.35);
+  --elev-key: 0 -2px 0 rgba(255,255,255,.9) inset, 0 6px 0 var(--key-ledge);
+  --elev-key-pressed: 0 -2px 0 rgba(255,255,255,.9) inset, 0 1px 0 var(--key-ledge);
+
+  /* TİPOGRAFİ ------------------------------------------------------------- */
+  --font-display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-body: "Outfit", system-ui, -apple-system, sans-serif;
+  --fs-xs: 13px;   /* ipucu, saat */
+  --fs-sm: 14px;   /* etiket, alt metin */
+  --fs-md: 16px;   /* gövde */
+  --fs-lg: 17px;   /* vurgulu gövde */
+  --fs-xl: 22px;   /* başlık / küçük tuş */
+  --fs-2xl: 28px;  /* büyük tuş */
+  --fs-3xl: 34px;  /* marka */
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;
+  --lh-tight: 1.05; --lh-body: 1.45;
+
+  /* BOŞLUK (4pt ızgara) ---------------------------------------------------- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+
+  /* KÖŞE ------------------------------------------------------------------ */
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-xl: 26px; --r-plate: 34px; --r-full: 999px;
+
+  /* HAREKET --------------------------------------------------------------- */
+  --dur-fast: .12s; --dur-ripple: .7s; --ease: cubic-bezier(.2,.8,.2,1);
+
+  /* ZEMİN DESENİ ---------------------------------------------------------- */
+  --tile-size: 56px; --grout-w: 3px;
+
+  color-scheme: light dark;
+}
+
+/* Gece banyosu: koyu tema. Gözü kamaştırmaz. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:            #12302c;
+    --bg-grout:      var(--petrol-950);
+    --surface:       var(--petrol-800);
+    --surface-sunk:  #163531;
+    --surface-key:   var(--petrol-700);
+    --surface-plate: linear-gradient(160deg, #2a5852, var(--petrol-800) 70%);
+    --border:        #2c5650;
+    --divider:       #2c5650;
+    --text:          var(--mint-100);
+    --text-soft:     var(--petrol-300);
+    --text-on-strong:var(--petrol-950);
+    --strong:        var(--mint-200);
+    --soft-accent:   #21463f;
+    --danger-surface:#3a1f22;
+    --danger-text:   #ffb4b6;
+    --danger-ledge:  #24100f;
+    --ripple:        rgba(160, 220, 200, .35);
+    --focus:         var(--duck-400);
+    --ledge-color:   var(--petrol-950);
+    --key-ledge:     #0f2a26;
+    --elev-plate: 0 1px 0 rgba(255,255,255,.08) inset, 0 10px 0 -2px var(--petrol-950), 0 18px 30px -12px rgba(0,0,0,.6);
+    --elev-key: 0 -2px 0 rgba(255,255,255,.08) inset, 0 6px 0 var(--key-ledge);
+    --elev-key-pressed: 0 -2px 0 rgba(255,255,255,.08) inset, 0 1px 0 var(--key-ledge);
+  }
+}

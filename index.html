@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sifon">
+<meta name="theme-color" content="#cfe6dc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12302c" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Tuvalete girince birbirinize haber verin.">
+<title>Sifon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- KURULUM -->
+  <section id="setup" class="hide stack">
+    <div class="card card--lg">
+      <h1 class="t-title">Sifon</h1>
+      <p class="t-soft">Tuvalete girince birbirinize haber verin. Bu ayarı ikiniz de bir kere yapacaksınız.</p>
+      <p id="joinNote" class="banner hide" style="margin-top:12px">Davet linkiyle geldin. Kod ve isimler dolu, sadece Kaydet'e bas.</p>
+
+      <label class="label" for="code">Çift kodu</label>
+      <div class="row">
+        <div><input class="input" id="code" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <button class="dice" id="dice" aria-label="Yeni kod üret">🎲</button>
+      </div>
+      <p class="t-soft t-xs" style="margin-top:6px">İki telefonda da aynı kod olmalı. Kimseyle paylaşmayın.</p>
+
+      <div class="row">
+        <div><label class="label" for="nameA">Birinci kişi</label><input class="input" id="nameA" placeholder="Selim"></div>
+        <div><label class="label" for="nameB">İkinci kişi</label><input class="input" id="nameB" placeholder="Sevgilin"></div>
+      </div>
+
+      <span class="label">Bu telefon kimin?</span>
+      <div class="segmented">
+        <button id="segA" aria-pressed="false">Birinci</button>
+        <button id="segB" aria-pressed="false">İkinci</button>
+      </div>
+
+      <button class="btn" id="saveBtn" style="margin-top:22px">Kaydet</button>
+      <button class="btn btn--ghost" id="inviteBtn" style="margin-top:10px">💌 Diğer telefona davet linki gönder</button>
+    </div>
+
+    <div class="card card--lg">
+      <h2 class="t-heading" style="font-size:24px">Bildirimleri aç</h2>
+      <ol class="steps">
+        <li>App Store ya da Play Store'dan ücretsiz <b>ntfy</b> uygulamasını kur.</li>
+        <li>ntfy'de <b>+</b> tuşuna bas, sunucuyu <b>ntfy.sh</b> bırak ve bu konuya abone ol:<br>
+          <code class="code" id="subTopic">—</code>
+          <button class="btn btn--ghost btn--sm" id="copyBtn" style="margin-top:6px">Kopyala</button>
+        </li>
+        <li>Safari'de <b>Paylaş → Ana Ekrana Ekle</b> ile Sifon'u uygulama gibi aç.</li>
+        <li>Kaydettikten sonra test et:
+          <button class="btn btn--ghost btn--sm" id="testBtn" style="margin-top:6px">🔔 Kendime test bildirimi</button>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ANA EKRAN -->
+  <section id="app" class="hide">
+    <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div class="t-brand">Sifon</div>
+      <button class="icon-btn" id="gearBtn" aria-label="Ayarlar">⚙️</button>
+    </header>
+
+    <p id="installHint" class="banner hide" style="margin:0 0 14px">Uygulama gibi kullanmak için Safari'de Paylaş → Ana Ekrana Ekle.</p>
+
+    <div class="card presence" id="presence" style="margin-bottom:18px">
+      <div class="presence__door" id="doorIco">🚪</div>
+      <div><b id="presTitle">—</b><small id="presSub">—</small></div>
+    </div>
+
+    <div class="plate">
+      <div class="plate__keys">
+        <button class="flush-key" data-kind="toilet"><span class="flush-key__ico">💧</span><span class="flush-key__lbl">Küçük iş</span><span class="flush-key__hint">Hemen dönerim</span></button>
+        <button class="flush-key flush-key--big" data-kind="poop"><span class="flush-key__ico">💩</span><span class="flush-key__lbl">Büyük iş</span><span class="flush-key__hint">Biraz sürer</span></button>
+      </div>
+    </div>
+
+    <div class="tiles" style="margin-top:14px">
+      <button class="tile" data-kind="out"><span>✅</span>Çıktım</button>
+      <button class="tile" data-kind="long"><span>📱</span>Uzun sürecek</button>
+      <button class="tile tile--danger" data-kind="paper"><span>🧻</span>Kağıt bitti</button>
+    </div>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="score">
+        <h2 class="t-heading">Son 12 saat</h2>
+        <div class="tally"><span id="stAn">A</span> <b id="stA">0</b> · <span id="stBn">B</span> <b id="stB">0</b></div>
+      </div>
+      <ul class="log" id="log"><li class="empty">Yükleniyor…</li></ul>
+    </div>
+  </section>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
