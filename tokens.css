@@ -77,7 +77,7 @@
   --elev-key-pressed: 0 -2px 0 rgba(255,255,255,.9) inset, 0 1px 0 var(--key-ledge);
 
   /* TİPOGRAFİ ------------------------------------------------------------- */
-  --font-display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-display: "Coiny", "Arial Rounded MT Bold", system-ui, sans-serif;
   --font-body: "Outfit", system-ui, -apple-system, sans-serif;
   --fs-xs: 13px;   /* ipucu, saat */
   --fs-sm: 14px;   /* etiket, alt metin */

@@ -12,7 +12,7 @@ Banyo fayansı metaforu: zemin fayans ızgarası, her yüzey porselen bir parça
 
 | Grup | Değerler |
 |---|---|
-| Font | Display: Bagel Fat One · Gövde: Outfit 400/500/600 |
+| Font | Display: Coiny (Türkçe harflerin hepsi var; Bagel Fat One ş, ğ, İ içermediği için bırakıldı) · Gövde: Outfit 400/500/600 |
 | Yazı boyu | xs 13 · sm 14 · md 16 · lg 17 · xl 22 · 2xl 28 · 3xl 34 |
 | Boşluk | 4pt ızgara: 4 · 8 · 12 · 16 · 20 · 24 · 32 |
 | Köşe | sm 8 · md 14 · lg 22 · xl 26 · plate 34 |
