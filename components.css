@@ -1,6 +1,11 @@
 /* ==========================================================================
    Sifon Tasarım Sistemi · bileşenler
-   Her bileşen yalnız tokens.css'teki anlamsal token'ları kullanır.
+   Kurallar:
+   - Yalnız anlamsal token kullanılır (tokens.css).
+   - Dikey düzen: ekranlar .screen ile kurulur, bloklar arası her yerde --section-gap.
+     Bileşenler dışa margin vermez; boşluğu kapsayıcı (gap) belirler.
+   - Tüm dış bloklar aynı genişlikte, aynı kenara hizalı, köşesi --r-block.
+   - İç öğeler (tuş, input, ikon kutusu) köşesi --r-inner.
    ========================================================================== */
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -8,7 +13,7 @@ html { background: var(--bg); }
 body {
   margin: 0; min-height: 100dvh; color: var(--text);
   font: var(--fw-regular) var(--fs-md)/var(--lh-body) var(--font-body);
-  padding: max(var(--sp-6), env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+  padding: max(var(--sp-4), env(safe-area-inset-top)) var(--page-x) max(var(--sp-6), env(safe-area-inset-bottom));
   background-color: var(--bg);
   background-image:
     linear-gradient(var(--bg-grout) var(--grout-w), transparent var(--grout-w)),
@@ -19,147 +24,158 @@ body {
   -webkit-user-select: none; user-select: none;
 }
 input, code { -webkit-user-select: text; user-select: text; }
-button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
+button { font-family: inherit; color: inherit; cursor: pointer; border: none; margin: 0; }
+h1, h2, p, ol, ul { margin: 0; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .hide { display: none !important; }
 
-/* --- Icon: Phosphor duotone, tek set. Renk currentColor, ikinci ton --icon-tone --- */
-.i { width: 1.25em; height: 1.25em; fill: currentColor; flex: 0 0 auto; vertical-align: -0.25em; }
-.i .tone { opacity: var(--icon-tone-opacity, .25); fill: var(--icon-tone, currentColor); }
-.stack > * + * { margin-top: var(--sp-4); }
+/* --- Yerleşim ---------------------------------------------------------- */
 .wrap { max-width: 420px; margin: 0 auto; }
+.screen { display: flex; flex-direction: column; gap: var(--section-gap); }
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+.stack--tight { gap: var(--sp-2); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
 
-/* --- Typo ------------------------------------------------------------- */
-.t-brand { font-family: var(--font-display); font-size: 30px; line-height: 1; letter-spacing: .5px; }
-.t-title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-3xl); line-height: 1; margin: 0 0 var(--sp-2); }
-.t-heading { font-family: var(--font-display); font-weight: 400; font-size: 20px; margin: 0; }
+/* --- İkon: Phosphor duotone -------------------------------------------- */
+.i { width: 24px; height: 24px; fill: currentColor; flex: 0 0 auto; }
+/* İkinci ton sprite içinde inline stil ile --icon-tone ve --icon-tone-opacity okur (use gölge ağacına CSS seçici ulaşmaz). */
+
+/* --- Tipografi --------------------------------------------------------- */
+.t-brand { font-family: var(--font-display); font-size: 28px; line-height: 1; }
+.t-title { font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; }
+.t-heading { font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1.2; }
 .t-soft { color: var(--text-soft); }
 .t-xs { font-size: var(--fs-xs); }
 
-/* --- Card: porselen yüzey ---------------------------------------------- */
-.card { background: var(--surface); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--elev-1); }
-.card--lg { border-radius: var(--r-xl); padding: 22px 20px; box-shadow: var(--elev-2); }
-.card p { margin: 0 0 6px; }
-
-/* --- Icon button ------------------------------------------------------- */
+/* --- Üst bar ----------------------------------------------------------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; height: 44px; }
 .icon-btn {
-  width: 42px; height: 42px; border-radius: 12px; background: var(--surface);
-  box-shadow: 0 2px 0 var(--ledge-color); font-size: 22px; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--r-inner); background: var(--surface);
+  box-shadow: var(--elev-1); display: grid; place-items: center;
 }
 .icon-btn:active { transform: translateY(2px); box-shadow: none; }
 
-/* --- Button ------------------------------------------------------------ */
+/* --- Blok: porselen yüzey ---------------------------------------------- */
+.block { background: var(--surface); border-radius: var(--r-block); padding: var(--pad-block); box-shadow: var(--elev-1); }
+.block--form { padding: 20px var(--pad-block); }
+
+/* --- Banner ------------------------------------------------------------ */
+.banner {
+  background: var(--accent); color: var(--accent-text); border-radius: var(--r-block);
+  padding: var(--sp-3) var(--pad-block); font-size: var(--fs-sm); font-weight: var(--fw-medium); line-height: 1.4;
+}
+
+/* --- Buton ------------------------------------------------------------- */
 .btn {
-  width: 100%; padding: 15px; border-radius: 16px; font: var(--fw-semibold) var(--fs-lg) var(--font-body);
-  background: var(--strong); color: var(--text-on-strong); transition: transform var(--dur-fast) var(--ease);
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  width: 100%; min-height: var(--control-h); padding: 0 var(--pad-block); border-radius: var(--r-inner);
+  font: var(--fw-semibold) var(--fs-md) var(--font-body); background: var(--strong); color: var(--text-on-strong);
 }
 .btn:active { transform: scale(.98); }
-.btn--ghost { background: var(--surface-sunk); color: var(--text); border: 2px solid var(--border); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.btn--sm { width: auto; padding: 9px 14px; font-size: var(--fs-sm); border-radius: 12px; }
+.btn--ghost { background: var(--surface-sunk); color: var(--text); box-shadow: inset 0 0 0 2px var(--border); }
+.btn--sm { width: auto; min-height: 36px; padding: 0 var(--sp-3); font-size: var(--fs-sm); border-radius: 10px; }
+.btn--sm .i { width: 18px; height: 18px; }
 
-/* --- Field ------------------------------------------------------------- */
-.label { display: block; font-size: var(--fs-sm); font-weight: var(--fw-medium); margin: var(--sp-4) 0 6px; }
+/* --- Alan -------------------------------------------------------------- */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.label { font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .input {
-  width: 100%; padding: 13px 14px; border-radius: var(--r-md); border: 2px solid var(--border);
-  background: var(--surface-sunk); color: var(--text); font: var(--fw-medium) var(--fs-md) var(--font-body);
+  width: 100%; height: var(--control-h); padding: 0 14px; border-radius: var(--r-inner);
+  border: 2px solid var(--border); background: var(--surface-sunk); color: var(--text);
+  font: var(--fw-medium) var(--fs-md) var(--font-body);
 }
 .input:focus { outline: none; border-color: var(--strong); }
-.row { display: flex; gap: 10px; }
-.row > div { flex: 1; min-width: 0; }
-.dice { flex: 0 0 52px; border-radius: var(--r-md); background: var(--accent); color: var(--accent-text); font-size: 24px; display: grid; place-items: center; }
+.input-row { display: grid; grid-template-columns: 1fr var(--control-h); gap: var(--sp-2); }
+.dice { height: var(--control-h); border-radius: var(--r-inner); background: var(--accent); color: var(--accent-text); display: grid; place-items: center; }
 
-/* --- Segmented --------------------------------------------------------- */
-.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* --- Segment ----------------------------------------------------------- */
 .segmented button {
-  padding: 13px; border-radius: var(--r-md); border: 2px solid var(--border); background: var(--surface-sunk);
-  font-weight: var(--fw-semibold); font-size: 15px;
+  height: var(--control-h); border-radius: var(--r-inner); background: var(--surface-sunk);
+  box-shadow: inset 0 0 0 2px var(--border); font-weight: var(--fw-semibold); font-size: 15px;
 }
-.segmented button[aria-pressed="true"] { border-color: var(--strong); background: var(--strong); color: var(--text-on-strong); }
+.segmented button[aria-pressed="true"] { background: var(--strong); color: var(--text-on-strong); box-shadow: none; }
 
-/* --- Presence: umumi tuvalet kapı kilidi (BOŞ / DOLU) ----------------- */
-.presence { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
-.lock {
-  flex: 0 0 auto; width: 74px; height: 50px; border-radius: 25px; display: grid; place-items: center;
-  background: var(--metal); border: 1px solid var(--metal-edge); box-shadow: 0 2px 0 var(--ledge-color);
+/* --- Presence: karşı tarafın durumu ------------------------------------ */
+.presence { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: var(--sp-3); }
+.presence__icon {
+  width: 48px; height: 48px; border-radius: var(--r-inner); display: grid; place-items: center;
+  background: color-mix(in srgb, var(--vacant) 14%, transparent); color: var(--vacant); --icon-tone-opacity: .3;
 }
-.lock__window {
-  width: 56px; height: 26px; border-radius: 13px; background: var(--lock-window); display: grid; place-items: center;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,.6);
+.presence__text { min-width: 0; }
+.presence__text b { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-md); line-height: 1.3; }
+.presence__text small { display: block; color: var(--text-soft); font-size: var(--fs-xs); line-height: 1.3; }
+.state-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--r-full);
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: .3px;
+  color: var(--vacant); background: color-mix(in srgb, var(--vacant) 14%, transparent);
 }
-.lock__text { font: 700 12px/1 var(--font-body); letter-spacing: 1.5px; color: var(--vacant); transition: color var(--dur-fast); }
-.presence.is-busy .lock__text { color: var(--occupied); }
-.presence b { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-lg); }
-.presence small { color: var(--text-soft); font-size: var(--fs-sm); }
+.state-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.presence.is-busy .presence__icon { background: color-mix(in srgb, var(--occupied) 14%, transparent); color: var(--occupied); }
+.presence.is-busy .state-chip { color: var(--occupied); background: color-mix(in srgb, var(--occupied) 14%, transparent); }
 
-/* --- Flush plate: çift sifonlu krom duvar paneli (imza bileşen) ------- */
+/* --- Sifon paneli: krom çerçeve + iki tuş ------------------------------ */
 .plate {
-  border-radius: var(--r-plate); padding: 22px; border: 1px solid var(--metal-edge); box-shadow: var(--elev-plate);
-  background:
-    var(--screw) left 9px top 9px / 12px 12px no-repeat,
-    var(--screw) right 9px top 9px / 12px 12px no-repeat,
-    var(--screw) left 9px bottom 9px / 12px 12px no-repeat,
-    var(--screw) right 9px bottom 9px / 12px 12px no-repeat,
-    var(--metal);
+  border-radius: var(--r-block); padding: 10px; background: var(--metal);
+  border: 1px solid var(--metal-edge); box-shadow: var(--elev-plate);
 }
-.plate__keys {
-  display: grid; grid-template-columns: 2fr 3fr; gap: 6px; height: 232px; padding: 6px;
-  border-radius: 26px; background: var(--metal-edge); box-shadow: inset 0 2px 5px rgba(0,0,0,.25);
-}
+.plate__keys { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; height: 192px; }
 .flush-key {
-  border-radius: 20px; background: var(--key); position: relative; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: var(--sp-4);
-  text-align: left; box-shadow: var(--elev-key); padding: 14px;
+  position: relative; overflow: hidden; border-radius: var(--r-inner); background: var(--key);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: var(--pad-block); text-align: left; box-shadow: var(--elev-key);
   transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
-.flush-key:active, .flush-key.is-pressed { transform: translateY(5px); box-shadow: var(--elev-key-pressed); }
-.flush-key__sym { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 58px; height: 58px; fill: var(--key-symbol); --icon-tone-opacity: .3; }
-.flush-key--big .flush-key__sym { width: 72px; height: 72px; }
-.flush-key__lbl { font-family: var(--font-display); font-size: 20px; white-space: nowrap; line-height: var(--lh-tight); }
-.flush-key__hint { font-size: var(--fs-xs); color: var(--text-soft); margin-top: var(--sp-1); }
-.flush-key--big .flush-key__lbl { font-size: var(--fs-2xl); }
+.flush-key:active, .flush-key.is-pressed { transform: translateY(4px); box-shadow: var(--elev-key-pressed); }
+.flush-key__sym { width: 40px; height: 40px; fill: var(--key-symbol); --icon-tone-opacity: .3; }
+.flush-key__lbl { display: block; font-family: var(--font-display); font-size: 24px; line-height: 1.1; white-space: nowrap; }
+.flush-key__hint { display: block; font-size: var(--fs-xs); color: var(--text-soft); margin-top: 2px; }
+.flush-key--big .flush-key__lbl { font-size: 30px; }
 
 .ripple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .ripple i {
   position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%;
   background: radial-gradient(circle, var(--ripple), transparent 70%);
   animation: swirl var(--dur-ripple) ease-out forwards;
-  border: 3px solid var(--ripple); background-clip: padding-box;
 }
-@keyframes swirl { to { transform: scale(14) rotate(540deg); opacity: 0; } }
+@keyframes swirl { to { transform: scale(14); opacity: 0; } }
 
-/* --- Tile action: küçük fayans tuşlar ---------------------------------- */
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+/* --- Küçük fayans tuşlar ----------------------------------------------- */
 .tile {
-  background: linear-gradient(135deg, var(--glaze), transparent 45%), var(--surface); border-radius: 16px; padding: var(--sp-3) 6px 10px;
-  font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.2; box-shadow: var(--elev-1);
-  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+  height: 80px; border-radius: var(--r-block); box-shadow: var(--elev-1);
+  background: linear-gradient(135deg, var(--glaze), transparent 45%), var(--surface);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-size: var(--fs-xs); font-weight: var(--fw-semibold); line-height: 1.2;
 }
-.tile .i { width: 30px; height: 30px; color: var(--strong); --icon-tone: var(--accent); --icon-tone-opacity: .9; }
-.tile--danger .i { color: var(--danger-text); --icon-tone: var(--danger); --icon-tone-opacity: .35; }
-.tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge-color); }
+.tile .i { color: var(--strong); --icon-tone: var(--accent); --icon-tone-opacity: .9; }
+.tile:active { transform: translateY(2px); box-shadow: none; }
 .tile--danger { background: var(--danger-surface); color: var(--danger-text); box-shadow: 0 3px 0 var(--danger-ledge); }
+.tile--danger .i { color: var(--danger-text); --icon-tone: var(--danger); --icon-tone-opacity: .35; }
 
-/* --- Status line ------------------------------------------------------- */
-.status { text-align: center; min-height: 24px; margin: var(--sp-3) 0 var(--sp-1); font-weight: var(--fw-medium); color: var(--text-soft); }
-.status.is-error { color: var(--danger); }
+/* --- Toast: geri bildirim, akışı itmez --------------------------------- */
+.toast {
+  position: fixed; left: 50%; bottom: max(var(--sp-6), env(safe-area-inset-bottom)); transform: translate(-50%, 12px);
+  padding: 10px var(--pad-block); border-radius: var(--r-full); background: var(--strong); color: var(--text-on-strong);
+  font-size: var(--fs-sm); font-weight: var(--fw-semibold); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 10;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-error { background: var(--danger); color: #fff; }
 
-/* --- Toilet paper: geçmiş, rulodan sarkan kağıt ----------------------- */
-.roll-wrap { position: relative; margin-top: 22px; padding-bottom: 12px; }
-.roll-holder { height: 10px; margin: 0 2px; border-radius: 5px; background: var(--metal); border: 1px solid var(--metal-edge); position: relative; z-index: 0; }
+/* --- Tuvalet kağıdı: geçmiş -------------------------------------------- */
+.roll-wrap { padding-bottom: 10px; }
 .roll {
-  height: 40px; margin: -25px 6px 0; border-radius: 20px; background: var(--roll); position: relative; z-index: 1;
-  box-shadow: 0 4px 0 var(--ledge-color);
+  position: relative; height: 36px; border-radius: var(--r-full); background: var(--roll);
+  box-shadow: var(--elev-1);
 }
 .roll::before {
-  content: ""; position: absolute; left: 4px; top: 4px; width: 22px; height: 32px; border-radius: 50%;
-  background: radial-gradient(ellipse, var(--roll-core) 0 35%, #fff 38% 100%); opacity: .9;
+  content: ""; position: absolute; left: 6px; top: 4px; width: 18px; height: 28px; border-radius: 50%;
+  background: radial-gradient(ellipse, var(--roll-core) 0 35%, #fff 38% 100%);
 }
 .paper {
-  position: relative; margin: -8px 18px 0; padding: 22px 18px 10px; background: var(--paper); color: var(--paper-text);
-  box-shadow: 0 1px 0 var(--paper-line) inset;
-  background-image: radial-gradient(circle, var(--paper-line) 1px, transparent 1.5px);
-  background-size: 10px 10px;
+  position: relative; margin: -6px var(--pad-block) 0; padding: 22px var(--pad-block) var(--sp-2);
+  background-color: var(--paper); color: var(--paper-text);
+  background-image: radial-gradient(circle, var(--paper-line) 1px, transparent 1.5px); background-size: 10px 10px;
 }
 .paper::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
@@ -167,28 +183,27 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
     linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
     linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
 }
-.score { display: flex; align-items: baseline; gap: 10px; margin-bottom: var(--sp-2); }
-.score .t-heading { flex: 1; }
-.tally { font-size: var(--fs-sm); opacity: .75; }
-.tally b { font-size: 18px; }
-.log { list-style: none; margin: 0; padding: 0; }
-.log li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-2); padding: 10px 0; border-top: 2px dashed var(--paper-line); font-size: 15px; }
-.log .e { width: 22px; height: 22px; }
-.log time { opacity: .65; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.log li.empty { display: block; opacity: .7; padding: 8px 0; }
-
-/* --- Steps & code ------------------------------------------------------ */
-.steps { margin: 10px 0 0; padding-left: 22px; }
-.steps li { margin-bottom: 10px; }
-.code {
-  display: inline-block; margin-top: var(--sp-1); background: var(--soft-accent); padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--r-sm); font-size: var(--fs-sm); word-break: break-all; font-family: ui-monospace, Menlo, monospace;
+.score { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding-bottom: var(--sp-3); }
+.tally { font-size: var(--fs-xs); opacity: .75; white-space: nowrap; }
+.tally b { font-size: var(--fs-md); }
+.log { list-style: none; padding: 0; }
+.log li {
+  display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: var(--sp-3);
+  min-height: 44px; border-top: 2px dashed var(--paper-line); font-size: var(--fs-sm);
 }
+.log .e { width: 20px; height: 20px; }
+.log time { opacity: .65; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.log li.empty { display: flex; align-items: center; opacity: .7; }
 
-/* --- Banner (uyarı şeridi) --------------------------------------------- */
-.banner { background: var(--accent); color: var(--accent-text); border-radius: var(--r-md); padding: var(--sp-3) 14px; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+/* --- Adımlar & kod ----------------------------------------------------- */
+.steps { padding-left: 20px; display: flex; flex-direction: column; gap: var(--sp-3); }
+.steps .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
+.code {
+  display: inline-block; background: var(--soft-accent); padding: 6px 10px; border-radius: var(--r-sm);
+  font: var(--fs-sm) ui-monospace, Menlo, monospace; word-break: break-all;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ripple i { animation: none; display: none; }
-  .flush-key, .tile, .btn { transition: none; }
+  .flush-key, .tile, .btn, .toast { transition: none; }
 }

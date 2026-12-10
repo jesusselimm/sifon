@@ -92,8 +92,15 @@
   /* BOŞLUK (4pt ızgara) ---------------------------------------------------- */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
 
-  /* KÖŞE ------------------------------------------------------------------ */
-  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-xl: 26px; --r-plate: 34px; --r-full: 999px;
+  /* KÖŞE: yalnız iki ölçü. Dış bloklar --r-block, içteki öğeler --r-inner ---- */
+  --r-sm: 8px; --r-inner: 14px; --r-block: 20px; --r-full: 999px;
+
+  /* YERLEŞİM: tek ritim ---------------------------------------------------- */
+  --page-x: 16px;        /* ekran yan boşluğu */
+  --section-gap: 16px;   /* bloklar arası dikey boşluk, her yerde aynı */
+  --gutter: 12px;        /* ızgara aralığı (tuşlar, kutular) */
+  --pad-block: 16px;     /* blok iç boşluğu */
+  --control-h: 48px;     /* input, buton, segment yüksekliği */
 
   /* HAREKET --------------------------------------------------------------- */
   --dur-fast: .12s; --dur-ripple: .7s; --ease: cubic-bezier(.2,.8,.2,1);

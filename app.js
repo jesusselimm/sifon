@@ -106,6 +106,12 @@ function showApp() {
   loadLog();
 }
 
+let toastT;
+function toast(msg, err = false) {
+  const t = $("status"); t.textContent = msg; t.classList.toggle("is-error", err); t.classList.add("is-on");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("is-on"), err ? 4000 : 2200);
+}
+
 function ripple(el) {
   if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const r = document.createElement("span"); r.className = "ripple"; r.innerHTML = "<i></i>";
@@ -115,7 +121,7 @@ function ripple(el) {
 async function send(kind, el) {
   const m = MSGS[kind], me = nameOf(cfg.role);
   ripple(el);
-  const st = $("status"); st.classList.remove("is-error"); st.textContent = "Gönderiliyor…";
+  toast("Gönderiliyor…");
   try {
     const r = await fetch(NTFY, {
       method: "POST",
@@ -129,12 +135,11 @@ async function send(kind, el) {
       }),
     });
     if (!r.ok) throw new Error(r.status);
-    st.textContent = m.sent;
+    toast(m.sent);
     if (navigator.vibrate) navigator.vibrate(30);
     setTimeout(loadLog, 700);
   } catch (e) {
-    st.classList.add("is-error");
-    st.textContent = "Gönderilemedi. İnternet bağlantını kontrol edip tekrar bas.";
+    toast("Gönderilemedi, bağlantını kontrol et", true);
   }
 }
 
@@ -161,7 +166,8 @@ async function loadLog() {
     const them = other(cfg.role), last = items.find(x => sender(x) === them);
     const inside = last && INSIDE.includes(kindOf(last)) && Date.now() / 1000 - last.time < 3600;
     $("presence").classList.toggle("is-busy", !!inside);
-    $("lockText").textContent = inside ? "DOLU" : "BOŞ";
+    $("stateChip").textContent = inside ? "Dolu" : "Boş";
+    $("presIcon").setAttribute("href", inside ? "#i-door" : "#i-door-open");
     $("presTitle").textContent = inside ? `${nameOf(them)} içeride` : `${nameOf(them)} dışarıda`;
     $("presSub").textContent = last ? `Son hareket ${ago(last.time)}` : "Son 12 saatte hareket yok";
 

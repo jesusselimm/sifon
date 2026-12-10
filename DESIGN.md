@@ -15,7 +15,8 @@ Banyo fayansı metaforu: zemin fayans ızgarası, her yüzey porselen bir parça
 | Font | Display: Coiny (Türkçe harflerin hepsi var; Bagel Fat One ş, ğ, İ içermediği için bırakıldı) · Gövde: Outfit 400/500/600 |
 | Yazı boyu | xs 13 · sm 14 · md 16 · lg 17 · xl 22 · 2xl 28 · 3xl 34 |
 | Boşluk | 4pt ızgara: 4 · 8 · 12 · 16 · 20 · 24 · 32 |
-| Köşe | sm 8 · md 14 · lg 22 · xl 26 · plate 34 |
+| Köşe | Yalnız iki ölçü: dış bloklar `--r-block` 20, iç öğeler `--r-inner` 14 (+ hap şekli `--r-full`) |
+| Yerleşim | Yan boşluk 16 · bloklar arası 16 · ızgara aralığı 12 · blok iç boşluğu 16 · kontrol yüksekliği 48 |
 | Yükselti | "derz çıkıntısı": blur yok, aşağı doğru düz renkli gölge (`--elev-1/2/plate/key`) |
 | Hareket | fast 120ms · ripple 700ms · `prefers-reduced-motion` saygılı |
 
@@ -29,15 +30,19 @@ Arayüzde emoji kullanılmaz; emoji yalnız ntfy bildirim metinlerinde kalır. Y
 ## Bileşenler
 
 - **card / card--lg**: porselen yüzey
-- **plate**: çift sifonlu krom duvar paneli, köşelerde vida (`--metal`, `--screw`)
-- **flush-key / flush-key--big**: sifon tuşları; tek damla / çift damla sembolü, basınca 5px iner, dönen su girdabı
-- **lock**: umumi tuvalet kapı kilidi, yeşil BOŞ / kırmızı DOLU (`--vacant`, `--occupied`)
-- **roll-wrap / roll / paper**: tuvalet kağıdı rulosu; geçmiş kağıda yazılır, satırlar yırtma çizgisiyle ayrılır, alt kenar yırtık
+- **plate**: çift sifonlu krom panel (`--metal`), içinde iki tuş
+- **flush-key / flush-key--big**: sifon tuşları; ikon sol üstte, etiket sol altta, ikisi de 16 içeriden hizalı
+- **presence**: 48'lik ikon kutusu (açık/kapalı kapı) + metin + durum çipi Boş/Dolu (`--vacant`, `--occupied`)
+- **roll-wrap / roll / paper**: rulo blok genişliğinde, kağıt iki yandan eşit 16 içeride; satırlar 44 yüksekliğinde, yırtma çizgisiyle ayrılır
+- **toast**: geri bildirim ekranın altında belirir, akışı itmez
 - **tile / tile--danger**: küçük fayans aksiyonlar
-- **presence**: kilit + karşı tarafın durumu, meşgulken `is-busy`
 - **btn / btn--ghost / btn--sm**, **icon-btn**, **input**, **segmented**, **banner**, **status**, **log**, **code**
 
 ## Kurallar
+
+- **Düzen:** Ekranlar `.screen` ile kurulur, bloklar arası boşluğu yalnız `gap` belirler. Bileşenler dışa margin vermez, HTML'de satır içi stil yok.
+- **Hiza:** Her dış blok aynı sol ve sağ kenarda başlar ve biter. Teslimden önce kenarlar ve boşluklar tarayıcıda ölçülür.
+- **İkon tonu:** Duotone katmanı sprite içinde inline stil ile `--icon-tone` ve `--icon-tone-opacity` okur. `<use>` gölge ağacına CSS seçici ulaşmaz.
 
 - Her bileşen banyoda gerçekten var olan bir nesneye dayanır (fayans, krom panel, kilit, rulo). Yeni bileşen de böyle seçilir.
 - Duvar fayanslarında ve küçük tuşlarda sır parlaması (`--glaze`) bulunur.
