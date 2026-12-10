@@ -1,8 +1,8 @@
 const NTFY = "https://ntfy.sh";
 const APP_URL = location.origin + location.pathname;
 const MSGS = {
-  toilet: { e: "💧", i: "drop", t: "küçük işte",              tags: "droplet",          sent: "Küçük iş bildirildi" },
-  poop:   { e: "💩", i: "toilet", t: "büyük işte",              tags: "poop",             sent: "Büyük iş bildirildi" },
+  toilet: { e: "💧", i: "drop", t: "çişte",            tags: "droplet",          sent: "Çiş bildirildi" },
+  poop:   { e: "💩", i: "toilet", t: "kakişte",            tags: "poop",             sent: "Kakiş bildirildi" },
   out:    { e: "✅", i: "door-open", t: "tuvaletten çıktı",        tags: "white_check_mark", sent: "Çıktığın bildirildi" },
   long:   { e: "📱", i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "iphone",           sent: "Uzun süreceği bildirildi" },
   paper:  { e: "🧻", i: "toilet-paper", t: "kağıtsız kaldı, yardım!", tags: "rotating_light",   sent: "Yardım çağrıldı", prio: 5 },
