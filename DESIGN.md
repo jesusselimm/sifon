@@ -19,6 +19,13 @@ Banyo fayansı metaforu: zemin fayans ızgarası, her yüzey porselen bir parça
 | Yükselti | "derz çıkıntısı": blur yok, aşağı doğru düz renkli gölge (`--elev-1/2/plate/key`) |
 | Hareket | fast 120ms · ripple 700ms · `prefers-reduced-motion` saygılı |
 
+## İkonlar
+
+Tek set: **Phosphor Icons, duotone** (MIT, phosphoricons.com). `index.html` başındaki SVG sprite'ta durur, `<svg class="i"><use href="#i-ad"/></svg>` ile kullanılır.
+Ana renk `currentColor`, ikinci ton `--icon-tone` ve `--icon-tone-opacity` ile ayarlanır.
+Kullanılanlar: drop, toilet, door-open, hourglass-medium, toilet-paper, gear-six, dice-five, paper-plane-tilt, copy, bell-ringing.
+Arayüzde emoji kullanılmaz; emoji yalnız ntfy bildirim metinlerinde kalır. Yeni ikon gerekirse aynı setin duotone sürümünden alınır.
+
 ## Bileşenler
 
 - **card / card--lg**: porselen yüzey

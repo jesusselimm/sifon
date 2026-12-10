@@ -1,11 +1,11 @@
 const NTFY = "https://ntfy.sh";
 const APP_URL = location.origin + location.pathname;
 const MSGS = {
-  toilet: { e: "💧", t: "küçük işte",              tags: "droplet",          sent: "Küçük iş bildirildi" },
-  poop:   { e: "💩", t: "büyük işte",              tags: "poop",             sent: "Büyük iş bildirildi" },
-  out:    { e: "✅", t: "tuvaletten çıktı",        tags: "white_check_mark", sent: "Çıktığın bildirildi" },
-  long:   { e: "📱", t: "uzun süre tuvalette",     tags: "iphone",           sent: "Uzun süreceği bildirildi" },
-  paper:  { e: "🧻", t: "kağıtsız kaldı, yardım!", tags: "rotating_light",   sent: "Yardım çağrıldı", prio: 5 },
+  toilet: { e: "💧", i: "drop", t: "küçük işte",              tags: "droplet",          sent: "Küçük iş bildirildi" },
+  poop:   { e: "💩", i: "toilet", t: "büyük işte",              tags: "poop",             sent: "Büyük iş bildirildi" },
+  out:    { e: "✅", i: "door-open", t: "tuvaletten çıktı",        tags: "white_check_mark", sent: "Çıktığın bildirildi" },
+  long:   { e: "📱", i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "iphone",           sent: "Uzun süreceği bildirildi" },
+  paper:  { e: "🧻", i: "toilet-paper", t: "kağıtsız kaldı, yardım!", tags: "rotating_light",   sent: "Yardım çağrıldı", prio: 5 },
 };
 const INSIDE = ["toilet", "poop", "long", "paper"];
 
@@ -48,7 +48,7 @@ function readForm() {
 }
 function save() {
   const f = readForm();
-  if (f.code.length < 8) { alert("Çift kodu en az 8 karakter olmalı. 🎲 ile yeni bir kod üretebilirsin."); return; }
+  if (f.code.length < 8) { alert("Çift kodu en az 8 karakter olmalı. Zar tuşuyla yeni bir kod üretebilirsin."); return; }
   cfg = f;
   try { localStorage.setItem("tcfg", JSON.stringify(cfg)); } catch (e) {}
   showApp();
@@ -82,7 +82,7 @@ function readJoin() {
 async function copyTopic() {
   const t = $("subTopic").textContent;
   if (t === "—") return;
-  try { await navigator.clipboard.writeText(t); $("copyBtn").textContent = "Kopyalandı ✓"; setTimeout(() => ($("copyBtn").textContent = "Kopyala"), 1500); } catch (e) {}
+  try { await navigator.clipboard.writeText(t); const s = $("copyBtn").querySelector("span"); s.textContent = "Kopyalandı"; setTimeout(() => (s.textContent = "Kopyala"), 1500); } catch (e) {}
 }
 async function testNotify() {
   const f = readForm();
@@ -129,7 +129,7 @@ async function send(kind, el) {
       }),
     });
     if (!r.ok) throw new Error(r.status);
-    st.textContent = `${m.sent} ${m.e}`;
+    st.textContent = m.sent;
     if (navigator.vibrate) navigator.vibrate(30);
     setTimeout(loadLog, 700);
   } catch (e) {
@@ -162,12 +162,12 @@ async function loadLog() {
     const inside = last && INSIDE.includes(kindOf(last)) && Date.now() / 1000 - last.time < 3600;
     $("presence").classList.toggle("is-busy", !!inside);
     $("lockText").textContent = inside ? "DOLU" : "BOŞ";
-    $("presTitle").textContent = inside ? `${nameOf(them)} içeride ${MSGS[kindOf(last)].e}` : `${nameOf(them)} dışarıda`;
+    $("presTitle").textContent = inside ? `${nameOf(them)} içeride` : `${nameOf(them)} dışarıda`;
     $("presSub").textContent = last ? `Son hareket ${ago(last.time)}` : "Son 12 saatte hareket yok";
 
     $("log").innerHTML = items.length ? items.slice(0, 30).map(x => {
       const k = kindOf(x), t = new Date(x.time * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      return `<li><span class="e">${MSGS[k].e}</span><span>${esc(x.message)}</span><time>${t}</time></li>`;
+      return `<li class="k-${k}"><svg class="i e" aria-hidden="true"><use href="#i-${MSGS[k].i}"/></svg><span>${esc(x.message)}</span><time>${t}</time></li>`;
     }).join("") : `<li class="empty">Henüz kimse gitmedi. İlk basan sen ol.</li>`;
   } catch (e) {
     $("presSub").textContent = "Durum şu an alınamıyor";

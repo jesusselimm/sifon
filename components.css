@@ -22,6 +22,10 @@ input, code { -webkit-user-select: text; user-select: text; }
 button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .hide { display: none !important; }
+
+/* --- Icon: Phosphor duotone, tek set. Renk currentColor, ikinci ton --icon-tone --- */
+.i { width: 1.25em; height: 1.25em; fill: currentColor; flex: 0 0 auto; vertical-align: -0.25em; }
+.i .tone { opacity: var(--icon-tone-opacity, .25); fill: var(--icon-tone, currentColor); }
 .stack > * + * { margin-top: var(--sp-4); }
 .wrap { max-width: 420px; margin: 0 auto; }
 
@@ -40,7 +44,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 /* --- Icon button ------------------------------------------------------- */
 .icon-btn {
   width: 42px; height: 42px; border-radius: 12px; background: var(--surface);
-  box-shadow: 0 2px 0 var(--ledge-color); font-size: 18px; display: grid; place-items: center;
+  box-shadow: 0 2px 0 var(--ledge-color); font-size: 22px; display: grid; place-items: center;
 }
 .icon-btn:active { transform: translateY(2px); box-shadow: none; }
 
@@ -51,6 +55,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 }
 .btn:active { transform: scale(.98); }
 .btn--ghost { background: var(--surface-sunk); color: var(--text); border: 2px solid var(--border); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn--sm { width: auto; padding: 9px 14px; font-size: var(--fs-sm); border-radius: 12px; }
 
 /* --- Field ------------------------------------------------------------- */
@@ -62,7 +67,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 .input:focus { outline: none; border-color: var(--strong); }
 .row { display: flex; gap: 10px; }
 .row > div { flex: 1; min-width: 0; }
-.dice { flex: 0 0 52px; border-radius: var(--r-md); background: var(--accent); font-size: 20px; }
+.dice { flex: 0 0 52px; border-radius: var(--r-md); background: var(--accent); color: var(--accent-text); font-size: 24px; display: grid; place-items: center; }
 
 /* --- Segmented --------------------------------------------------------- */
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -108,7 +113,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
   transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .flush-key:active, .flush-key.is-pressed { transform: translateY(5px); box-shadow: var(--elev-key-pressed); }
-.flush-key__sym { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); height: 54px; fill: var(--key-symbol); }
+.flush-key__sym { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 58px; height: 58px; fill: var(--key-symbol); --icon-tone-opacity: .3; }
+.flush-key--big .flush-key__sym { width: 72px; height: 72px; }
 .flush-key__lbl { font-family: var(--font-display); font-size: 20px; white-space: nowrap; line-height: var(--lh-tight); }
 .flush-key__hint { font-size: var(--fs-xs); color: var(--text-soft); margin-top: var(--sp-1); }
 .flush-key--big .flush-key__lbl { font-size: var(--fs-2xl); }
@@ -129,7 +135,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
   font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.2; box-shadow: var(--elev-1);
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
 }
-.tile span { font-size: 24px; }
+.tile .i { width: 30px; height: 30px; color: var(--strong); --icon-tone: var(--accent); --icon-tone-opacity: .9; }
+.tile--danger .i { color: var(--danger-text); --icon-tone: var(--danger); --icon-tone-opacity: .35; }
 .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge-color); }
 .tile--danger { background: var(--danger-surface); color: var(--danger-text); box-shadow: 0 3px 0 var(--danger-ledge); }
 
@@ -166,7 +173,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 .tally b { font-size: 18px; }
 .log { list-style: none; margin: 0; padding: 0; }
 .log li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-2); padding: 10px 0; border-top: 2px dashed var(--paper-line); font-size: 15px; }
-.log .e { font-size: 18px; }
+.log .e { width: 22px; height: 22px; }
 .log time { opacity: .65; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .log li.empty { display: block; opacity: .7; padding: 8px 0; }
 
