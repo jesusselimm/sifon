@@ -164,18 +164,25 @@ h1, h2, p, ol, ul { margin: 0; }
 
 /* --- Tuvalet kağıdı: geçmiş -------------------------------------------- */
 .roll-wrap { padding-bottom: 10px; }
+/* Rulo: önden bakılan silindir. Uçlar elips (border-radius x/y), sol uçta kağıt yüzü ve karton göbek. */
 .roll {
-  position: relative; height: 36px; border-radius: var(--r-full); background: var(--roll);
-  box-shadow: var(--elev-1);
+  position: relative; z-index: 1; height: 40px; border-radius: 12px / 20px;
+  background: var(--roll); box-shadow: var(--elev-1);
 }
 .roll::before {
-  content: ""; position: absolute; left: 6px; top: 4px; width: 18px; height: 28px; border-radius: 50%;
-  background: radial-gradient(ellipse, var(--roll-core) 0 35%, #fff 38% 100%);
+  content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 40px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--roll-core) 0 20%, var(--roll-core-edge) 22% 30%, var(--paper) 32% 100%);
+  box-shadow: inset -1px 0 0 var(--paper-line), 1px 0 0 rgba(0,0,0,.06);
 }
+/* Kağıt rulonun önünden sarkar; üstte rulonun gölgesi düşer. */
 .paper {
-  position: relative; margin: -6px var(--pad-block) 0; padding: 22px var(--pad-block) var(--sp-2);
+  position: relative; z-index: 0; margin: -12px var(--pad-block) 0; padding: 28px var(--pad-block) var(--sp-2);
   background-color: var(--paper); color: var(--paper-text);
-  background-image: radial-gradient(circle, var(--paper-line) 1px, transparent 1.5px); background-size: 10px 10px;
+  background-image:
+    linear-gradient(rgba(0,0,0,.16), transparent 14px),
+    radial-gradient(circle, var(--paper-line) 1px, transparent 1.5px);
+  background-size: 100% 100%, 10px 10px;
+  background-repeat: no-repeat, repeat;
 }
 .paper::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;

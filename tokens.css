@@ -65,7 +65,8 @@
   --paper-line:    #e7e1cf;
   --paper-text:    #3d3a31;
   --roll:          linear-gradient(180deg, #ffffff, #efe9d8 60%, #d9d1ba);
-  --roll-core:     #c9b48a;
+  --roll-core:     #8f7a55;   /* karton göbek deliği */
+  --roll-core-edge: #c9b48a;  /* karton halka */
 
   /* Gölge = "derz çıkıntısı": her yüzey fayansın üstüne oturur */
   --ledge-color:   var(--mint-300);
