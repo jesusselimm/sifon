@@ -1,6 +1,8 @@
-// Uygulama kabuğunu önbellekte tutar; ntfy istekleri her zaman ağdan gider.
-const CACHE = "sifon-v11";
-const SHELL = ["./", "index.html", "tokens.css?v=11", "components.css?v=11", "app.js?v=11", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
+// Uygulama kabuğunu önbellekte tutar, ntfy.sh'ten gelen Web Push bildirimlerini gösterir.
+const CACHE = "sifon-v12";
+const SHELL = ["./", "index.html", "tokens.css?v=12", "components.css?v=12", "app.js?v=12", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
+const EMOJI = { droplet: "💧", poop: "💩", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔",
+  white_check_mark: "✅", iphone: "📱", rotating_light: "🚨" };
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
@@ -14,8 +16,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.hostname === "ntfy.sh") return;
   const own = url.origin === location.origin;
-  // Önce ağ (güncel sürüm), ağ yoksa önbellek.
-  // Kendi dosyalarımızda HTTP önbelleğini atla: GitHub Pages 10 dk saklatıyor, güncelleme gecikmesin.
+  // Önce ağ (güncel sürüm), ağ yoksa önbellek. Kendi dosyalarda HTTP önbelleğini atla (GitHub Pages 10 dk saklatıyor).
   const net = own ? fetch(url.href, { cache: "no-cache" }) : fetch(e.request);
   e.respondWith(
     net.then(r => {
@@ -25,4 +26,32 @@ self.addEventListener("fetch", e => {
       return r;
     }).catch(() => caches.match(e.request).then(r => r || caches.match("./")))
   );
+});
+
+// ntfy.sh Web Push yükü: { event: "message", message: {...} } veya { event: "subscription_expiring" }
+// iOS her push'ta bildirim gösterilmesini şart koşar, o yüzden her durumda bir bildirim gösterilir.
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) {}
+  const home = self.registration.scope;
+  let title = "Sifon", body = "Yeni hareket var", tag, url = home;
+  if (d.event === "message" && d.message) {
+    const m = d.message;
+    if (m.event && m.event !== "message") return; // silme/temizleme olayları
+    const em = (m.tags || []).map(t => EMOJI[t]).find(Boolean);
+    title = [em, m.title || "Sifon"].filter(Boolean).join(" ");
+    body = m.message || body; tag = m.id; url = m.click || home;
+  } else if (d.event === "subscription_expiring") {
+    body = "Bildirimler kapanmak üzere. Tazelemek için Sifon'u bir kez aç.";
+  }
+  e.waitUntil(self.registration.showNotification(title, { body, tag, data: { url }, icon: "icons/icon-192.png", badge: "icons/icon-192.png" }));
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = e.notification.data?.url || self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    const c = cs.find(c => c.url.startsWith(self.registration.scope));
+    return c ? c.focus() : self.clients.openWindow(url);
+  }));
 });

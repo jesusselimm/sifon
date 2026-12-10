@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=11">
-<link rel="stylesheet" href="components.css?v=11">
+<link rel="stylesheet" href="tokens.css?v=12">
+<link rel="stylesheet" href="components.css?v=12">
 </head>
 <body>
 <!-- Phosphor Icons (duotone), MIT lisansı: phosphoricons.com -->
@@ -77,18 +77,29 @@
     </div>
 
     <div class="block block--form stack">
-      <h2 class="t-heading">Bildirimleri aç</h2>
-      <ol class="steps">
-        <li>App Store ya da Play Store'dan ücretsiz <b>ntfy</b> uygulamasını kur.</li>
-        <li>ntfy'de <b>+</b> tuşuna bas, sunucuyu <b>ntfy.sh</b> bırak ve bu konuya abone ol:
-          <div class="actions"><code class="code" id="subTopic">—</code>
-          <button class="btn btn--ghost btn--sm" id="copyBtn"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Kopyala</span></button></div>
-        </li>
-        <li>Safari'de <b>Paylaş → Ana Ekrana Ekle</b> ile Sifon'u uygulama gibi aç.</li>
-        <li>Kaydettikten sonra dene:
-          <div class="actions"><button class="btn btn--ghost btn--sm" id="testBtn"><svg class="i" aria-hidden="true"><use href="#i-bell-ringing"/></svg>Kendime test bildirimi</button></div>
-        </li>
-      </ol>
+      <div class="stack stack--tight">
+        <h2 class="t-heading">Bildirimler</h2>
+        <p class="t-soft" id="pushText">Bildirimler doğrudan Sifon'a gelir, başka uygulama gerekmez.</p>
+      </div>
+      <div class="stack stack--tight">
+        <button class="btn" id="pushBtn"><svg class="i" aria-hidden="true"><use href="#i-bell-ringing"/></svg>Bildirimleri aç</button>
+        <button class="btn btn--ghost" id="testBtn">Kendime test bildirimi</button>
+      </div>
+    </div>
+
+    <div class="block block--form stack">
+      <div class="stack stack--tight">
+        <h2 class="t-heading">Ana ekrana taşı</h2>
+        <p class="t-soft">Ana ekrandaki Sifon, Safari'den ayrı hafıza kullanır. Kurulum linkini kopyalayıp orada yapıştırabilirsin.</p>
+      </div>
+      <button class="btn btn--ghost" id="copyCfgBtn"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Kurulum linkimi kopyala</span></button>
+      <div class="field">
+        <label class="label" for="pasteLink">Kurulum ya da davet linki</label>
+        <div class="input-row input-row--btn">
+          <input class="input" id="pasteLink" placeholder="Linki buraya yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="pasteBtn">Al</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -99,7 +110,8 @@
       <button class="icon-btn" id="gearBtn" aria-label="Ayarlar"><svg class="i" aria-hidden="true"><use href="#i-gear-six"/></svg></button>
     </header>
 
-    <p id="installHint" class="banner hide">Uygulama gibi kullanmak için Safari'de Paylaş → Ana Ekrana Ekle.</p>
+    <p id="installHint" class="banner hide">Bildirim alabilmek için Safari'de Paylaş → Ana Ekrana Ekle, sonra Sifon'u ana ekrandan aç.</p>
+    <button id="pushHint" class="banner banner--action hide">Bildirimler kapalı. Açmak için dokun.</button>
 
     <div class="block presence" id="presence">
       <div class="presence__icon"><svg class="i" aria-hidden="true"><use id="presIcon" href="#i-door-open"/></svg></div>
@@ -135,6 +147,6 @@
   <div class="toast" id="status" role="status" aria-live="polite"></div>
 
 </div>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

@@ -3,7 +3,6 @@
   "short_name": "Sifon",
   "description": "Tuvalete girince birbirinize haber verin.",
   "lang": "tr",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
