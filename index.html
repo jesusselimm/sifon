@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=12">
-<link rel="stylesheet" href="components.css?v=12">
+<link rel="stylesheet" href="tokens.css?v=15">
+<link rel="stylesheet" href="components.css?v=15">
 </head>
 <body>
 <!-- Phosphor Icons (duotone), MIT lisansı: phosphoricons.com -->
@@ -34,52 +34,119 @@
 <symbol id="i-paper-plane-tilt" viewBox="0 0 256 256"><path d="M223.69,42.18l-58.22,192a8,8,0,0,1-14.92,1.25L108,148,20.58,105.45a8,8,0,0,1,1.25-14.92l192-58.22A8,8,0,0,1,223.69,42.18Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,40V168H168V88H88V40Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol>
 <symbol id="i-bell-ringing" viewBox="0 0 256 256"><path d="M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,147.81,56,112a72,72,0,0,1,144,0c0,35.82,8.3,56.6,14.9,68A8,8,0,0,1,208,192Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0ZM208,184c-10.64-18.27-16-42.49-16-72a64,64,0,0,0-128,0c0,29.52-5.38,53.74-16,72Z"/></symbol>
+<symbol id="i-caret-left" viewBox="0 0 256 256"><path d="M160,48V208L80,128Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M163.06,40.61a8,8,0,0,0-8.72,1.73l-80,80a8,8,0,0,0,0,11.32l80,80A8,8,0,0,0,168,208V48A8,8,0,0,0,163.06,40.61ZM152,188.69,91.31,128,152,67.31Z"/></symbol>
+<symbol id="i-share-fat" viewBox="0 0 256 256"><path d="M152,192V144c-61.4,0-104.61,37.19-121.07,54.72a4,4,0,0,1-6.9-3.18C31.51,130.45,99.19,80,152,80V32l80,80Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M237.66,106.35l-80-80A8,8,0,0,0,144,32V72.35c-25.94,2.22-54.59,14.92-78.16,34.91-28.38,24.08-46.05,55.11-49.76,87.37a12,12,0,0,0,20.68,9.58h0c11-11.71,50.14-48.74,107.24-52V192a8,8,0,0,0,13.66,5.65l80-80A8,8,0,0,0,237.66,106.35ZM160,172.69V144a8,8,0,0,0-8-8c-28.08,0-55.43,7.33-81.29,21.8a196.17,196.17,0,0,0-36.57,26.52c5.8-23.84,20.42-46.51,42.05-64.86C99.41,99.77,127.75,88,152,88a8,8,0,0,0,8-8V51.32L220.69,112Z"/></symbol>
+<symbol id="i-user-circle" viewBox="0 0 256 256"><path d="M224,128a95.76,95.76,0,0,1-31.8,71.37A72,72,0,0,0,128,160a40,40,0,1,0-40-40,40,40,0,0,0,40,40,72,72,0,0,0-64.2,39.37h0A96,96,0,1,1,224,128Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/></symbol>
+<symbol id="i-bell-slash" viewBox="0 0 256 256"><path d="M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L58.82,63.8A79.59,79.59,0,0,0,48,104c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.8a40,40,0,0,0,78.4,0h15.44l19.44,21.38a8,8,0,1,0,11.84-10.76ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a63.65,63.65,0,0,1,6.26-27.62L168.09,184Zm166-4.73a8.13,8.13,0,0,1-2.93.55,8,8,0,0,1-7.44-5.08C196.35,156.19,192,129.75,192,104A64,64,0,0,0,96.43,48.31a8,8,0,0,1-7.9-13.91A80,80,0,0,1,208,104c0,35.35,8.05,58.59,10.52,64.88A8,8,0,0,1,214,179.25Z"/></symbol>
+<symbol id="i-link-break" viewBox="0 0 256 256"><path d="M204.28,108.28l-96,96a40,40,0,0,1-56.56-56.56l96-96a40,40,0,0,1,56.56,56.56Z" style="opacity:var(--icon-tone-opacity,.25);fill:var(--icon-tone,currentColor)"/><path d="M198.63,57.37a32,32,0,0,0-45.19-.06L141.79,69.52a8,8,0,0,1-11.58-11l11.72-12.29a1.59,1.59,0,0,1,.13-.13,48,48,0,0,1,67.88,67.88,1.59,1.59,0,0,1-.13.13l-12.29,11.72a8,8,0,0,1-11-11.58l12.21-11.65A32,32,0,0,0,198.63,57.37ZM114.21,186.48l-11.65,12.21a32,32,0,0,1-45.25-45.25l12.21-11.65a8,8,0,0,0-11-11.58L46.19,141.93a1.59,1.59,0,0,0-.13.13,48,48,0,0,0,67.88,67.88,1.59,1.59,0,0,0,.13-.13l11.72-12.29a8,8,0,1,0-11.58-11ZM216,152H192a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16ZM40,104H64a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm120,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V192A8,8,0,0,0,160,184ZM96,72a8,8,0,0,0,8-8V40a8,8,0,0,0-16,0V64A8,8,0,0,0,96,72Z"/></symbol>
 </svg>
 <div class="wrap">
 
-  <!-- KURULUM -->
-  <section id="setup" class="screen hide">
+  <!-- SAFARI: önce ana ekrana ekle -->
+  <section id="install" class="screen hide">
     <header class="topbar"><div class="t-brand">Sifon</div></header>
+    <div class="block block--form stack">
+      <img class="app-icon" src="icons/icon-192.png" alt="" width="72" height="72">
+      <div class="stack stack--tight">
+        <h1 class="t-heading">Önce ana ekrana ekle</h1>
+        <p class="t-soft">Sifon ana ekrandan açılınca çalışır. Bildirimler de ancak öyle gelir.</p>
+      </div>
+      <ol class="steps">
+        <li>Aşağıdaki <b>Paylaş</b> tuşuna bas <svg class="i i--inline" aria-hidden="true"><use href="#i-share-fat"/></svg></li>
+        <li><b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>'ye bas.</li>
+        <li>Ana ekrandaki <b>Sifon</b> ikonundan aç, kurulum orada.</li>
+      </ol>
+    </div>
+  </section>
 
+  <!-- KURULUM 1: isim + seçim -->
+  <section id="welcome" class="screen hide">
+    <header class="topbar"><div class="t-brand">Sifon</div></header>
     <div class="block block--form stack">
       <div class="stack stack--tight">
-        <h1 class="t-heading">Kurulum</h1>
-        <p class="t-soft">Tuvalete girince birbirinize haber verin. Bu ayarı ikiniz de bir kere yapacaksınız.</p>
+        <h1 class="t-heading">Hoş geldin</h1>
+        <p class="t-soft">Tuvalete girince birbirinize haber verin. Önce adını yaz.</p>
       </div>
-      <p id="joinNote" class="banner hide">Davet linkiyle geldin. Kod ve isimler dolu, sadece Kaydet'e bas.</p>
-
       <div class="field">
-        <label class="label" for="code">Çift kodu</label>
-        <div class="input-row">
-          <input class="input" id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="dice" id="dice" aria-label="Yeni kod üret"><svg class="i" aria-hidden="true"><use href="#i-dice-five"/></svg></button>
-        </div>
-        <p class="t-soft t-xs">İki telefonda da aynı kod olmalı. Kimseyle paylaşmayın.</p>
+        <label class="label" for="myName">Adın</label>
+        <input class="input" id="myName" placeholder="Örn. Selim" autocomplete="given-name" maxlength="20">
       </div>
-
-      <div class="grid-2">
-        <div class="field"><label class="label" for="nameA">Birinci kişi</label><input class="input" id="nameA" placeholder="Selim"></div>
-        <div class="field"><label class="label" for="nameB">İkinci kişi</label><input class="input" id="nameB" placeholder="Sevgilin"></div>
-      </div>
-
-      <div class="field">
-        <span class="label">Bu telefon kimin?</span>
-        <div class="segmented grid-2">
-          <button id="segA" aria-pressed="false">Birinci</button>
-          <button id="segB" aria-pressed="false">İkinci</button>
-        </div>
-      </div>
-
       <div class="stack stack--tight">
-        <button class="btn" id="saveBtn">Kaydet</button>
-        <button class="btn btn--ghost" id="inviteBtn"><svg class="i" aria-hidden="true"><use href="#i-paper-plane-tilt"/></svg>Davet linki gönder</button>
+        <button class="btn" id="startBtn">Eşleşme başlat</button>
+        <button class="btn btn--ghost" id="joinBtn">Kodum var, gir</button>
       </div>
+    </div>
+  </section>
+
+  <!-- KURULUM 2a: kod oluştu -->
+  <section id="started" class="screen hide">
+    <header class="topbar"><div class="t-brand">Sifon</div></header>
+    <div class="block block--form stack">
+      <div class="stack stack--tight">
+        <h1 class="t-heading">Eşleşme kodun</h1>
+        <p class="t-soft">Bu kodu sevgiline gönder. O da kendi Sifon'unda <b>Kodum var, gir</b>'e basıp yazsın. Kod 12 saat geçerli.</p>
+      </div>
+      <div class="pair-code" id="pairCode">———-———</div>
+      <div class="stack stack--tight">
+        <button class="btn btn--ghost" id="shareCodeBtn"><svg class="i" aria-hidden="true"><use href="#i-share-fat"/></svg>Kodu gönder</button>
+        <button class="btn" id="startedNext">Devam</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KURULUM 2b: kodu gir -->
+  <section id="joining" class="screen hide">
+    <header class="topbar">
+      <button class="icon-btn" id="joinBack" aria-label="Geri"><svg class="i" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+      <div class="t-brand">Sifon</div>
+      <span class="topbar__spacer"></span>
+    </header>
+    <div class="block block--form stack">
+      <div class="stack stack--tight">
+        <h1 class="t-heading">Kodu gir</h1>
+        <p class="t-soft">Sevgilinin ekranındaki 6 harflik kodu yaz.</p>
+      </div>
+      <input class="input code-input" id="codeInput" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="K7P-2QX">
+      <p class="field-error hide" id="codeError"></p>
+      <button class="btn" id="joinGo">Eşleş</button>
+    </div>
+  </section>
+
+  <!-- KURULUM 3: bildirim izni -->
+  <section id="notify" class="screen hide">
+    <header class="topbar"><div class="t-brand">Sifon</div></header>
+    <div class="block block--form stack">
+      <div class="stack stack--tight">
+        <h1 class="t-heading">Son adım: bildirimler</h1>
+        <p class="t-soft" id="notifyText">İzin ver ki sevgilin bastığında haber gelsin.</p>
+      </div>
+      <div class="stack stack--tight">
+        <button class="btn" id="notifyGo"><svg class="i" aria-hidden="true"><use href="#i-bell-ringing"/></svg>Bildirimleri aç</button>
+        <button class="btn btn--ghost" id="notifySkip">Şimdilik geç</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="settings" class="screen hide">
+    <header class="topbar">
+      <button class="icon-btn" id="settingsBack" aria-label="Geri"><svg class="i" aria-hidden="true"><use href="#i-caret-left"/></svg></button>
+      <div class="t-brand">Ayarlar</div>
+      <span class="topbar__spacer"></span>
+    </header>
+
+    <div class="block block--form stack">
+      <h2 class="t-heading">Eşleşme</h2>
+      <div class="kv"><span class="t-soft">Sen</span><b id="setMe">—</b></div>
+      <div class="kv"><span class="t-soft">Sevgilin</span><b id="setThem">—</b></div>
+      <div class="kv"><span class="t-soft">Kod</span><b class="mono" id="setCode">—</b></div>
+      <button class="btn btn--ghost" id="setShare"><svg class="i" aria-hidden="true"><use href="#i-share-fat"/></svg>Kodu yeniden gönder</button>
     </div>
 
     <div class="block block--form stack">
       <div class="stack stack--tight">
         <h2 class="t-heading">Bildirimler</h2>
-        <p class="t-soft" id="pushText">Bildirimler doğrudan Sifon'a gelir, başka uygulama gerekmez.</p>
+        <p class="t-soft" id="pushText">—</p>
       </div>
       <div class="stack stack--tight">
         <button class="btn" id="pushBtn"><svg class="i" aria-hidden="true"><use href="#i-bell-ringing"/></svg>Bildirimleri aç</button>
@@ -89,17 +156,10 @@
 
     <div class="block block--form stack">
       <div class="stack stack--tight">
-        <h2 class="t-heading">Ana ekrana taşı</h2>
-        <p class="t-soft">Ana ekrandaki Sifon, Safari'den ayrı hafıza kullanır. Kurulum linkini kopyalayıp orada yapıştırabilirsin.</p>
+        <h2 class="t-heading">Sıfırla</h2>
+        <p class="t-soft">Eşleşmeyi bu telefondan siler. Yeni bir kodla baştan kurarsın.</p>
       </div>
-      <button class="btn btn--ghost" id="copyCfgBtn"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Kurulum linkimi kopyala</span></button>
-      <div class="field">
-        <label class="label" for="pasteLink">Kurulum ya da davet linki</label>
-        <div class="input-row input-row--btn">
-          <input class="input" id="pasteLink" placeholder="Linki buraya yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="btn" id="pasteBtn">Al</button>
-        </div>
-      </div>
+      <button class="btn btn--danger" id="resetBtn"><svg class="i" aria-hidden="true"><use href="#i-link-break"/></svg>Eşleşmeyi sıfırla</button>
     </div>
   </section>
 
@@ -110,7 +170,6 @@
       <button class="icon-btn" id="gearBtn" aria-label="Ayarlar"><svg class="i" aria-hidden="true"><use href="#i-gear-six"/></svg></button>
     </header>
 
-    <p id="installHint" class="banner hide">Bildirim alabilmek için Safari'de Paylaş → Ana Ekrana Ekle, sonra Sifon'u ana ekrandan aç.</p>
     <button id="pushHint" class="banner banner--action hide">Bildirimler kapalı. Açmak için dokun.</button>
 
     <div class="block presence" id="presence">
@@ -147,6 +206,6 @@
   <div class="toast" id="status" role="status" aria-live="polite"></div>
 
 </div>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

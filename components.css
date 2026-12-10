@@ -60,6 +60,21 @@ h1, h2, p, ol, ul { margin: 0; }
 .block { background: var(--surface); border-radius: var(--r-block); padding: var(--pad-block); box-shadow: var(--elev-1); }
 .block--form { padding: 20px var(--pad-block); }
 
+/* --- Kurulum parçaları ------------------------------------------------ */
+.topbar__spacer { width: 44px; }
+.app-icon { width: 72px; height: 72px; border-radius: 18px; box-shadow: var(--elev-1); }
+.i--inline { width: 20px; height: 20px; vertical-align: -4px; }
+.pair-code {
+  height: 72px; border-radius: var(--r-inner); background: var(--surface-sunk); box-shadow: inset 0 0 0 2px var(--border);
+  display: grid; place-items: center; font: var(--fw-semibold) 32px/1 var(--font-body); letter-spacing: 6px; font-variant-numeric: tabular-nums;
+  -webkit-user-select: text; user-select: text;
+}
+.code-input { height: 64px; text-align: center; font: var(--fw-semibold) 28px var(--font-body); letter-spacing: 6px; text-transform: uppercase; }
+.field-error { color: var(--danger); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.kv { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); min-height: 28px; }
+.mono { font-family: var(--font-body); font-weight: var(--fw-semibold); letter-spacing: 2px; }
+.btn--danger { background: var(--danger-surface); color: var(--danger-text); box-shadow: inset 0 0 0 2px var(--danger-ledge); }
+
 /* --- Banner ------------------------------------------------------------ */
 .banner {
   background: var(--accent); color: var(--accent-text); border-radius: var(--r-block);

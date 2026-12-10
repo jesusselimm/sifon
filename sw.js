@@ -1,7 +1,7 @@
 // Uygulama kabuğunu önbellekte tutar, ntfy.sh'ten gelen Web Push bildirimlerini gösterir.
-const CACHE = "sifon-v14";
-const SHELL = ["./", "index.html", "tokens.css?v=12", "components.css?v=12", "app.js?v=12", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
-const EMOJI = { droplet: "💧", poop: "💩", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔",
+const CACHE = "sifon-v15";
+const SHELL = ["./", "index.html", "tokens.css?v=15", "components.css?v=15", "app.js?v=15", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
+const EMOJI = { droplet: "💧", poop: "💩", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔", tada: "🎉",
   white_check_mark: "✅", iphone: "📱", rotating_light: "🚨" };
 
 self.addEventListener("install", e => {

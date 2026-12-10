@@ -3,107 +3,131 @@ const NTFY = "https://ntfy.sh";
 const VAPID = "BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc";
 const APP_URL = location.origin + location.pathname;
 const MSGS = {
-  toilet: { e: "💧", i: "drop", t: "çişte",            tags: "droplet",          sent: "Çiş bildirildi" },
-  poop:   { e: "💩", i: "toilet", t: "kakişte",            tags: "poop",             sent: "Kakiş bildirildi" },
-  out:    { e: "✅", i: "door-open", t: "tuvaletten çıktı",        tags: "door", sent: "Çıktığın bildirildi" },
-  long:   { e: "📱", i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "hourglass_flowing_sand",           sent: "Uzun süreceği bildirildi" },
-  paper:  { e: "🧻", i: "toilet-paper", t: "kağıtsız kaldı, yardım!", tags: "roll_of_paper",   sent: "Yardım çağrıldı", prio: 5 },
+  toilet: { i: "drop",             t: "çişte",                   tags: "droplet",                sent: "Çiş bildirildi" },
+  poop:   { i: "toilet",           t: "kakişte",                 tags: "poop",                   sent: "Kakiş bildirildi" },
+  out:    { i: "door-open",        t: "tuvaletten çıktı",        tags: "door",                   sent: "Çıktığın bildirildi" },
+  long:   { i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "hourglass_flowing_sand", sent: "Uzun süreceği bildirildi" },
+  paper:  { i: "toilet-paper",     t: "kağıtsız kaldı, yardım!", tags: "roll_of_paper",          sent: "Yardım çağrıldı", prio: 5 },
 };
+const OLD_TAGS = { white_check_mark: "out", iphone: "long", rotating_light: "paper" };
 const INSIDE = ["toilet", "poop", "long", "paper"];
+const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // karışan karakterler yok (0/O, 1/I/L)
 
+/* ---------- durum ----------
+   cfg = { code: "sifon-k7p2qx", pair: "K7P2QX", role: "a"|"b", nameA, nameB, pending }
+   a = kodu başlatan, b = kodu giren. a'ya giden mesajlar "<code>-a" konusuna yazılır. */
 let cfg = {};
 try { cfg = JSON.parse(localStorage.getItem("tcfg") || "{}"); } catch (e) {}
-let role = cfg.role || "a";
+const persist = () => { try { localStorage.setItem("tcfg", JSON.stringify(cfg)); } catch (e) {} };
 
 const $ = id => document.getElementById(id);
 const topic = r => `${cfg.code}-${r}`;
 const other = r => (r === "a" ? "b" : "a");
-const nameOf = r => (r === "a" ? cfg.nameA : cfg.nameB) || (r === "a" ? "Birinci" : "İkinci");
+const nameOf = r => (r === "a" ? cfg.nameA : cfg.nameB) || (r === cfg.role ? "Sen" : "Sevgilin");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const cleanCode = s => s.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const fmtPair = p => (p ? `${p.slice(0, 3)}-${p.slice(3)}` : "—");
+const cleanPair = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+const publish = body => fetch(NTFY, { method: "POST", body: JSON.stringify(body) });
+
+/* ---------- ekranlar ---------- */
+const SCREENS = ["install", "welcome", "started", "joining", "notify", "settings", "app"];
+function show(id) {
+  SCREENS.forEach(s => $(s).classList.toggle("hide", s !== id));
+  window.scrollTo(0, 0);
+  if (id === "app") showApp();
+  if (id === "settings") fillSettings();
+}
 
 /* ---------- kurulum ---------- */
-function genCode() {
-  const a = new Uint8Array(8); crypto.getRandomValues(a);
-  $("code").value = "sifon-" + [...a].map(x => x.toString(36)).join("").slice(0, 10);
-  updSub();
+function myNameInput() {
+  const n = $("myName").value.trim();
+  if (!n) { $("myName").focus(); toast("Önce adını yaz", true); return null; }
+  return n;
 }
-function pick(r) {
-  role = r;
-  $("segA").setAttribute("aria-pressed", r === "a");
-  $("segB").setAttribute("aria-pressed", r === "b");
-  updSub();
+function newPair() {
+  const a = new Uint8Array(6); crypto.getRandomValues(a);
+  return [...a].map(x => ALPHA[x % ALPHA.length]).join("");
 }
-function updSub() { /* konu adı artık gösterilmiyor; bildirimler Sifon'a doğrudan gelir */ }
-function showSetup() {
-  $("app").classList.add("hide"); $("setup").classList.remove("hide");
-  $("code").value = cfg.code || ""; if (!cfg.code) genCode();
-  $("nameA").value = cfg.nameA || ""; $("nameB").value = cfg.nameB || "";
-  pick(cfg.role || "a");
+function startPair() {
+  const name = myNameInput(); if (!name) return;
+  const pair = newPair();
+  cfg = { code: "sifon-" + pair.toLowerCase(), pair, role: "a", nameA: name, nameB: "", pending: true };
+  persist();
+  sayHello();
+  $("pairCode").textContent = fmtPair(pair);
+  show("started");
+}
+// Başlatan, kodu girene adını bırakır. Kodu giren bu mesajı bulunca kod doğrulanmış olur.
+function sayHello() {
+  return publish({ topic: topic("b"), title: cfg.nameA, message: `${cfg.nameA} seni Sifon'da bekliyor`, tags: ["k_hello"] }).catch(() => {});
+}
+async function shareCode() {
+  const text = `Sifon eşleşme kodum: ${fmtPair(cfg.pair)}\nSifon'u ana ekrandan aç, "Kodum var, gir"e bas ve bu kodu yaz.\n${APP_URL}`;
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else { await navigator.clipboard.writeText(text); toast("Kod kopyalandı"); }
+  } catch (e) { /* iptal */ }
+}
+function openJoin() {
+  if (!myNameInput()) return;
+  $("codeInput").value = ""; $("codeError").classList.add("hide");
+  show("joining"); $("codeInput").focus();
+}
+async function joinPair() {
+  const name = $("myName").value.trim();
+  const pair = cleanPair($("codeInput").value);
+  const err = msg => { $("codeError").textContent = msg; $("codeError").classList.remove("hide"); };
+  if (pair.length !== 6) return err("Kod 6 karakter olmalı.");
+  const code = "sifon-" + pair.toLowerCase();
+  $("joinGo").disabled = true; $("joinGo").textContent = "Kontrol ediliyor…";
+  try {
+    const r = await fetch(`${NTFY}/${code}-b/json?poll=1&since=all`, { cache: "no-store" });
+    const hello = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l))
+      .filter(x => x.event === "message" && (x.tags || []).includes("k_hello")).pop();
+    if (!hello) return err("Bu kodu bulamadım. Harfleri kontrol et. Kod 12 saat geçerli; süresi geçtiyse sevgilin Sifon'u bir kez açsın.");
+    cfg = { code, pair, role: "b", nameA: hello.title || "", nameB: name };
+    persist();
+    await publish({ topic: topic("a"), title: name, message: `${name} Sifon'a bağlandı`, tags: ["tada", "k_join"] }).catch(() => {});
+    afterPair();
+  } catch (e) {
+    err("İnternete ulaşamadım, tekrar dene.");
+  } finally {
+    $("joinGo").disabled = false; $("joinGo").textContent = "Eşleş";
+  }
+}
+function afterPair() {
+  if (pushSupported() && Notification.permission !== "granted") {
+    $("notifyText").textContent = `İzin ver ki ${nameOf(other(cfg.role))} bastığında haber gelsin.`;
+    show("notify");
+  } else {
+    if (pushSupported()) enablePush(true);
+    show("app");
+  }
+}
+
+/* ---------- ayarlar ---------- */
+function fillSettings() {
+  $("setMe").textContent = nameOf(cfg.role);
+  $("setThem").textContent = (cfg.role === "a" ? cfg.nameB : cfg.nameA) || "Henüz bağlanmadı";
+  $("setCode").textContent = cfg.pair ? fmtPair(cfg.pair) : cfg.code;
+  $("setShare").classList.toggle("hide", !(cfg.role === "a" && cfg.pair));
   updPushUI();
 }
-function readForm() {
-  return { code: cleanCode($("code").value), nameA: $("nameA").value.trim(), nameB: $("nameB").value.trim(), role };
-}
-function save() {
-  const f = readForm();
-  if (f.code.length < 8) { alert("Çift kodu en az 8 karakter olmalı. Zar tuşuyla yeni bir kod üretebilirsin."); return; }
-  const changed = f.code !== cfg.code || f.role !== cfg.role;
-  cfg = f; persist();
-  if (changed && window.Notification?.permission === "granted") enablePush(true);
-  // Safari'de: adres çubuğuna kurulum bilgisini koy ve yenile ki "Ana Ekrana Ekle" bu adresi alsın.
-  if (!standalone && location.hash !== cfgHash()) { location.replace(APP_URL + cfgHash()); location.reload(); return; }
-  showApp();
-}
-function persist() { try { localStorage.setItem("tcfg", JSON.stringify(cfg)); } catch (e) {} }
-
-// Kurulum linki: tüm ayar URL'nin # kısmında (sunucuya gönderilmez).
-const cfgHash = () => "#cfg=" + encodeURIComponent(JSON.stringify({ k: cfg.code, a: cfg.nameA, b: cfg.nameB, r: cfg.role }));
-function readCfgFrom(str) {
-  const m = String(str).match(/#(cfg|join)=([^\s]+)/);
-  if (!m) return null;
-  try { const j = JSON.parse(decodeURIComponent(m[2])); return { type: m[1], code: cleanCode(j.k || ""), nameA: j.a || "", nameB: j.b || "", role: j.r === "a" ? "a" : "b" }; }
-  catch (e) { return null; }
-}
-async function copyCfg() {
-  if (!cfg.code) { alert("Önce kaydet."); return; }
-  try { await navigator.clipboard.writeText(APP_URL + cfgHash()); const s = $("copyCfgBtn").querySelector("span"); s.textContent = "Kopyalandı"; setTimeout(() => (s.textContent = "Kurulum linkimi kopyala"), 1500); } catch (e) {}
-}
-function pasteCfg() {
-  const c = readCfgFrom($("pasteLink").value);
-  if (!c || c.code.length < 8) { alert("Bu bir Sifon linki değil gibi. Linkin tamamını yapıştır."); return; }
-  $("code").value = c.code; $("nameA").value = c.nameA; $("nameB").value = c.nameB; pick(c.role);
-  $("pasteLink").value = "";
-  if (c.type === "cfg") save(); else $("joinNote").classList.remove("hide");
-}
-
-// Davet linki: kod ve isimler URL'nin # kısmında gider (sunucuya hiç gönderilmez).
-async function invite() {
-  const f = readForm();
-  if (f.code.length < 8) { alert("Önce geçerli bir çift kodu gir."); return; }
-  const payload = encodeURIComponent(JSON.stringify({ k: f.code, a: f.nameA, b: f.nameB, r: other(f.role) }));
-  const url = `${APP_URL}#join=${payload}`;
-  const text = "Sifon'a katıl 🚽 Linki Safari'de aç, Kaydet'e bas, sonra Paylaş → Ana Ekrana Ekle.";
+async function resetPair() {
+  if (!confirm("Eşleşme bu telefondan silinsin mi? Yeni bir kodla baştan kurarsın.")) return;
   try {
-    if (navigator.share) await navigator.share({ title: "Sifon", text, url });
-    else { await navigator.clipboard.writeText(url); alert("Davet linki kopyalandı. Ona gönder."); }
-  } catch (e) { /* paylaşım iptal edildi */ }
-}
-// Açılışta adresteki # bilgisini oku. true dönerse ekran zaten gösterildi.
-function readHash() {
-  const c = readCfgFrom(location.hash);
-  if (!c || c.code.length < 8) return false;
-  if (c.type === "cfg") {
-    if (!cfg.code) { cfg = { code: c.code, nameA: c.nameA, nameB: c.nameB, role: c.role }; persist(); }
-    if (standalone) history.replaceState(null, "", APP_URL);
-    showApp(); return true;
-  }
-  history.replaceState(null, "", APP_URL);
-  showSetup();
-  $("code").value = c.code; $("nameA").value = c.nameA; $("nameB").value = c.nameB; pick(c.role);
-  $("joinNote").classList.remove("hide");
-  return true;
+    const reg = await navigator.serviceWorker?.ready;
+    const sub = await reg?.pushManager?.getSubscription();
+    if (sub) {
+      const s = sub.toJSON();
+      await fetch(`${NTFY}/v1/webpush`, { method: "DELETE", body: JSON.stringify({ endpoint: s.endpoint, auth: s.keys.auth }) }).catch(() => {});
+    }
+  } catch (e) {}
+  cfg = {}; persist();
+  $("myName").value = "";
+  show("welcome");
 }
 
 /* ---------- bildirimler: Web Push, ntfy.sh üzerinden doğrudan Sifon'a ---------- */
@@ -111,23 +135,20 @@ const pushSupported = () => "serviceWorker" in navigator && "PushManager" in win
 const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 function updPushUI() {
   const btn = $("pushBtn"), txt = $("pushText");
-  if (!pushSupported()) {
-    btn.disabled = true; btn.classList.add("btn--ghost");
-    txt.textContent = /iPhone|iPad/i.test(navigator.userAgent) && !standalone
-      ? "iPhone'da bildirim için önce Safari'de Paylaş → Ana Ekrana Ekle yap, sonra ana ekrandaki Sifon'dan bu tuşa bas."
-      : "Bu tarayıcı bildirim desteklemiyor.";
-    return;
-  }
+  if (!pushSupported()) { btn.disabled = true; txt.textContent = "Bu cihaz bildirim desteklemiyor."; return; }
   const p = Notification.permission;
   btn.disabled = p === "denied";
   btn.classList.toggle("btn--ghost", p === "granted");
   btn.lastChild.textContent = p === "granted" ? "Bildirimler açık" : "Bildirimleri aç";
   txt.textContent = p === "denied"
-    ? "Bildirim izni reddedilmiş. Ayarlar → Bildirimler → Sifon'dan izin ver."
-    : "Bildirimler doğrudan Sifon'a gelir, başka uygulama gerekmez.";
+    ? "İzin reddedilmiş. iPhone Ayarlar → Bildirimler → Sifon'dan izin ver."
+    : p === "granted" ? "Bildirimler doğrudan Sifon'a geliyor." : "Kapalı. Açmak için aşağıdaki tuşa bas.";
+}
+function updPushHint() {
+  $("pushHint").classList.toggle("hide", !(pushSupported() && Notification.permission !== "granted"));
 }
 async function enablePush(silent = false) {
-  if (!pushSupported() || !cfg.code) { if (!silent) alert(cfg.code ? "Bu cihaz bildirim desteklemiyor." : "Önce kaydet."); return false; }
+  if (!pushSupported() || !cfg.code) return false;
   try {
     const perm = silent ? Notification.permission : await Notification.requestPermission();
     if (perm !== "granted") { updPushUI(); updPushHint(); return false; }
@@ -135,42 +156,31 @@ async function enablePush(silent = false) {
     const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }));
     const s = sub.toJSON();
     const r = await fetch(`${NTFY}/v1/webpush`, { method: "POST", body: JSON.stringify({ endpoint: s.endpoint, auth: s.keys.auth, p256dh: s.keys.p256dh, topics: [topic(cfg.role)] }) });
-    if (!r.ok) throw new Error(r.status);
+    if (!r.ok) throw new Error("sunucu " + r.status);
     updPushUI(); updPushHint();
     if (!silent) toast("Bildirimler açıldı");
     return true;
   } catch (e) {
-    if (!silent) alert("Bildirimler açılamadı: " + e.message);
+    if (!silent) toast("Bildirimler açılamadı: " + e.message, true);
     return false;
   }
 }
-function updPushHint() {
-  $("pushHint").classList.toggle("hide", !(standalone && pushSupported() && Notification.permission !== "granted"));
-}
 async function testNotify() {
-  const f = readForm();
-  if (f.code.length < 8) { alert("Önce kodu gir ve kaydet."); return; }
   try {
-    const r = await fetch(NTFY, { method: "POST", body: JSON.stringify({
-      topic: `${f.code}-${f.role}`, title: "Sifon", message: "Test bildirimi geldi. Her şey yolunda!",
-      tags: ["bell"], click: APP_URL,
-    }) });
+    const r = await publish({ topic: topic(cfg.role), title: "Sifon", message: "Test bildirimi geldi. Her şey yolunda!", tags: ["bell", "k_test"], click: APP_URL });
     toast(r.ok ? "Test gönderildi, birkaç saniyede gelir" : "Gönderilemedi, tekrar dene", !r.ok);
-  } catch (e) { alert("Gönderilemedi. İnternet bağlantını kontrol et."); }
+  } catch (e) { toast("Gönderilemedi, bağlantını kontrol et", true); }
 }
 
 /* ---------- ana ekran ---------- */
 function showApp() {
-  $("setup").classList.add("hide"); $("app").classList.remove("hide");
-  $("installHint").classList.toggle("hide", standalone || !/iPhone|iPad/i.test(navigator.userAgent));
-  updPushHint();
-  // Safari'de adres çubuğunda kurulum bilgisi dursun ki Ana Ekrana Ekle onu alsın.
-  if (!standalone && location.hash !== cfgHash()) history.replaceState(null, "", APP_URL + cfgHash());
-  // Kayıt 60 günde düşmesin diye her açılışta tazele.
-  if (pushSupported() && Notification.permission === "granted") enablePush(true);
   $("stAn").textContent = nameOf("a"); $("stBn").textContent = nameOf("b");
   $("presTitle").textContent = `${nameOf(other(cfg.role))} dışarıda`;
   $("presSub").textContent = "Durum yükleniyor…";
+  updPushHint();
+  if (cfg.pending) sayHello(); // kod 12 saatten eskiyse tazelensin
+  // Kayıt 60 günde düşmesin diye her açılışta tazele.
+  if (pushSupported() && Notification.permission === "granted") enablePush(true);
   loadLog();
 }
 
@@ -189,20 +199,11 @@ function ripple(el) {
 async function send(kind, el) {
   const m = MSGS[kind], me = nameOf(cfg.role);
   ripple(el);
+  if (cfg.pending) { toast("Sevgilin henüz bağlanmadı, kodu ona gönder", true); return; }
   toast("Gönderiliyor…");
   try {
-    const r = await fetch(NTFY, {
-      method: "POST",
-      body: JSON.stringify({
-        topic: topic(other(cfg.role)),
-        title: me,
-        message: `${me} ${m.t}`,
-        // Tek etiket: ntfy bunu başlığın başına emoji olarak koyar, uygulama da türü bundan okur.
-        tags: [m.tags],
-        priority: m.prio || 4,
-        click: APP_URL,
-      }),
-    });
+    // Tek emoji etiketi: ntfy başlığa emoji koyar, uygulama türü bundan okur.
+    const r = await publish({ topic: topic(other(cfg.role)), title: me, message: `${me} ${m.t}`, tags: [m.tags], priority: m.prio || 4, click: APP_URL });
     if (!r.ok) throw new Error(r.status);
     toast(m.sent);
     if (navigator.vibrate) navigator.vibrate(30);
@@ -218,37 +219,49 @@ function ago(sec) {
   if (m < 60) return `${m} dk önce`;
   return `${Math.floor(m / 60)} sa ${m % 60} dk önce`;
 }
+function kindOf(x) {
+  const tags = x.tags || [], k = tags.find(t => t.startsWith("k_"));
+  if (k) return k.slice(2);
+  for (const t of tags) { const hit = Object.keys(MSGS).find(n => MSGS[n].tags === t) || OLD_TAGS[t]; if (hit) return hit; }
+  return "";
+}
 
 async function loadLog() {
+  if (!cfg.code) return;
   try {
     const r = await fetch(`${NTFY}/${topic("a")},${topic("b")}/json?poll=1&since=12h`, { cache: "no-store" });
-    const OLD_TAGS = { white_check_mark: "out", iphone: "long", rotating_light: "paper" };
-    const kindOf = x => {
-      const tags = x.tags || [], k = tags.find(t => t.startsWith("k_"));
-      if (k) return k.slice(2);
-      for (const t of tags) { const hit = Object.keys(MSGS).find(n => MSGS[n].tags === t) || OLD_TAGS[t]; if (hit) return hit; }
-      return "";
-    };
-    const items = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l))
-      .filter(x => x.event === "message" && MSGS[kindOf(x)]).sort((a, b) => b.time - a.time);
-    // -a konusuna gideni ikinci kişi, -b'ye gideni birinci kişi gönderir
+    const all = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l)).filter(x => x.event === "message");
+    // -a konusuna gideni b gönderir, -b'ye gideni a gönderir
     const sender = x => (x.topic.endsWith("-a") ? "b" : "a");
+    const them = other(cfg.role);
 
+    // Karşı tarafın son gerçek mesajındaki başlık onun adıdır; ilk mesajı gelince bağlantı da tamamlanmış olur.
+    const real = x => sender(x) === them && x.title && x.title !== "Sifon" && kindOf(x) !== "test";
+    const fromThem = all.filter(real).sort((a, b) => b.time - a.time)[0];
+    if (fromThem) {
+      const key = them === "a" ? "nameA" : "nameB";
+      let changed = false;
+      if (cfg[key] !== fromThem.title) { cfg[key] = fromThem.title; changed = true; }
+      if (cfg.pending) { cfg.pending = false; changed = true; toast(`${fromThem.title} bağlandı`); }
+      if (changed) { persist(); $("stAn").textContent = nameOf("a"); $("stBn").textContent = nameOf("b"); }
+    }
+
+    const items = all.filter(x => MSGS[kindOf(x)]).sort((a, b) => b.time - a.time);
     let cA = 0, cB = 0;
     items.forEach(x => { const k = kindOf(x); if (k === "toilet" || k === "poop") sender(x) === "a" ? cA++ : cB++; });
     $("stA").textContent = cA; $("stB").textContent = cB;
 
-    const them = other(cfg.role), last = items.find(x => sender(x) === them);
-    const inside = last && INSIDE.includes(kindOf(last)) && Date.now() / 1000 - last.time < 3600;
+    const last = items.find(x => sender(x) === them);
+    const inside = !cfg.pending && last && INSIDE.includes(kindOf(last)) && Date.now() / 1000 - last.time < 3600;
     $("presence").classList.toggle("is-busy", !!inside);
-    $("stateChip").textContent = inside ? "Dolu" : "Boş";
+    $("stateChip").textContent = cfg.pending ? "Bekleniyor" : inside ? "Dolu" : "Boş";
     $("presIcon").setAttribute("href", inside ? "#i-door" : "#i-door-open");
-    $("presTitle").textContent = inside ? `${nameOf(them)} içeride` : `${nameOf(them)} dışarıda`;
-    $("presSub").textContent = last ? `Son hareket ${ago(last.time)}` : "Son 12 saatte hareket yok";
+    $("presTitle").textContent = cfg.pending ? "Sevgilin henüz bağlanmadı" : inside ? `${nameOf(them)} içeride` : `${nameOf(them)} dışarıda`;
+    $("presSub").textContent = cfg.pending ? `Eşleşme kodun: ${fmtPair(cfg.pair)}` : last ? `Son hareket ${ago(last.time)}` : "Son 12 saatte hareket yok";
 
     $("log").innerHTML = items.length ? items.slice(0, 30).map(x => {
       const k = kindOf(x), t = new Date(x.time * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      return `<li class="k-${k}"><svg class="i e" aria-hidden="true"><use href="#i-${MSGS[k].i}"/></svg><span>${esc(x.message)}</span><time>${t}</time></li>`;
+      return `<li><svg class="i e" aria-hidden="true"><use href="#i-${MSGS[k].i}"/></svg><span>${esc(x.message)}</span><time>${t}</time></li>`;
     }).join("") : `<li class="empty">Henüz kimse gitmedi. İlk basan sen ol.</li>`;
   } catch (e) {
     $("presSub").textContent = "Durum şu an alınamıyor";
@@ -257,24 +270,37 @@ async function loadLog() {
 }
 
 /* ---------- bağlama ---------- */
-$("code").addEventListener("input", updSub);
-$("dice").addEventListener("click", genCode);
-$("segA").addEventListener("click", () => pick("a"));
-$("segB").addEventListener("click", () => pick("b"));
-$("saveBtn").addEventListener("click", save);
-$("inviteBtn").addEventListener("click", invite);
-$("copyCfgBtn").addEventListener("click", copyCfg);
-$("pasteBtn").addEventListener("click", pasteCfg);
+$("startBtn").addEventListener("click", startPair);
+$("joinBtn").addEventListener("click", openJoin);
+$("joinBack").addEventListener("click", () => show("welcome"));
+$("joinGo").addEventListener("click", joinPair);
+$("codeInput").addEventListener("input", e => {
+  const p = cleanPair(e.target.value); e.target.value = p.length > 3 ? `${p.slice(0, 3)}-${p.slice(3)}` : p;
+  $("codeError").classList.add("hide");
+});
+$("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") joinPair(); });
+$("shareCodeBtn").addEventListener("click", shareCode);
+$("setShare").addEventListener("click", shareCode);
+$("startedNext").addEventListener("click", afterPair);
+$("notifyGo").addEventListener("click", async () => { await enablePush(false); show("app"); });
+$("notifySkip").addEventListener("click", () => show("app"));
+$("gearBtn").addEventListener("click", () => show("settings"));
+$("settingsBack").addEventListener("click", () => show("app"));
 $("pushBtn").addEventListener("click", () => enablePush(false));
 $("pushHint").addEventListener("click", () => enablePush(false));
 $("testBtn").addEventListener("click", testNotify);
-$("gearBtn").addEventListener("click", showSetup);
+$("resetBtn").addEventListener("click", resetPair);
 document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => send(b.dataset.kind, b)));
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden && cfg.code && !$("app").classList.contains("hide")) loadLog(); });
-setInterval(() => { if (!document.hidden && cfg.code && !$("app").classList.contains("hide")) loadLog(); }, 30000);
+// Yenileme: eşleşme beklenirken 5 sn'de bir, sonra 30 sn'de bir.
+const appVisible = () => !$("app").classList.contains("hide");
+let tick = 0;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && appVisible()) loadLog(); });
+setInterval(() => { tick++; if (!document.hidden && appVisible() && (cfg.pending || tick % 6 === 0)) loadLog(); }, 5000);
 
-window.addEventListener("hashchange", () => { if (/^#join=/.test(location.hash)) readHash(); });
-if (!readHash()) cfg.code ? showApp() : showSetup();
+/* ---------- açılış ----------
+   iPhone'da Safari ile ana ekran uygulaması ayrı hafıza kullanır; kurulum yalnız ana ekran uygulamasında yapılır. */
+if (isIOS && !standalone) show("install");
+else show(cfg.code ? "app" : "welcome");
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
