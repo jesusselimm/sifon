@@ -1,5 +1,5 @@
 // Uygulama kabuğunu önbellekte tutar, ntfy.sh'ten gelen Web Push bildirimlerini gösterir.
-const CACHE = "sifon-v12";
+const CACHE = "sifon-v13";
 const SHELL = ["./", "index.html", "tokens.css?v=12", "components.css?v=12", "app.js?v=12", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
 const EMOJI = { droplet: "💧", poop: "💩", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔",
   white_check_mark: "✅", iphone: "📱", rotating_light: "🚨" };
@@ -16,6 +16,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.hostname === "ntfy.sh") return;
   const own = url.origin === location.origin;
+  const nav = e.request.mode === "navigate";
+  // İkonlara ve manifeste hiç karışma: iOS "Ana Ekrana Ekle" sırasında bunları doğrudan alsın.
+  if (own && !nav && !/\.(css|js)$/.test(url.pathname)) return;
   // Önce ağ (güncel sürüm), ağ yoksa önbellek. Kendi dosyalarda HTTP önbelleğini atla (GitHub Pages 10 dk saklatıyor).
   const net = own ? fetch(url.href, { cache: "no-cache" }) : fetch(e.request);
   e.respondWith(
@@ -24,7 +27,8 @@ self.addEventListener("fetch", e => {
         const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
       }
       return r;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match("./")))
+    // Ağ yoksa: önbellekteki kopya; sayfa isteğiyse ana sayfa. Resim/CSS yerine asla HTML dönme.
+    }).catch(() => caches.match(e.request).then(r => r || (nav ? caches.match("./") : Response.error())))
   );
 });
 
