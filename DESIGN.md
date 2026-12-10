@@ -34,7 +34,6 @@ Banyo fayansı metaforu: zemin fayans ızgarası, her yüzey porselen bir parça
 
 - Her bileşen banyoda gerçekten var olan bir nesneye dayanır (fayans, krom panel, kilit, rulo). Yeni bileşen de böyle seçilir.
 - Duvar fayanslarında ve küçük tuşlarda sır parlaması (`--glaze`) bulunur.
-
 - Sarı (`--accent`) yalnız "meşgul" ve "dikkat" anlamında kullanılır.
-- Kırmızı yalnız acil durum (kağıt bitti) ve hata içindir.
+- Kırmızı yalnız DOLU kilidi, acil durum (kağıt bitti) ve hata içindir.
 - Yeni bileşen yeni renk getirmez; gerekirse önce anlamsal token eklenir, sonra iki temada da tanımlanır.
