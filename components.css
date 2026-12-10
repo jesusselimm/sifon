@@ -12,7 +12,8 @@ body {
   background-color: var(--bg);
   background-image:
     linear-gradient(var(--bg-grout) var(--grout-w), transparent var(--grout-w)),
-    linear-gradient(90deg, var(--bg-grout) var(--grout-w), transparent var(--grout-w));
+    linear-gradient(90deg, var(--bg-grout) var(--grout-w), transparent var(--grout-w)),
+    linear-gradient(135deg, var(--glaze), transparent 38%);
   background-size: var(--tile-size) var(--tile-size);
   background-position: -2px -2px;
   -webkit-user-select: none; user-select: none;
@@ -71,30 +72,45 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 }
 .segmented button[aria-pressed="true"] { border-color: var(--strong); background: var(--strong); color: var(--text-on-strong); }
 
-/* --- Presence: karşı tarafın kapısı ------------------------------------ */
-.presence { display: flex; align-items: center; gap: 14px; padding: var(--sp-4) 18px; }
-.presence__door {
-  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 22px; background: var(--soft-accent); transition: background var(--dur-fast);
+/* --- Presence: umumi tuvalet kapı kilidi (BOŞ / DOLU) ----------------- */
+.presence { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.lock {
+  flex: 0 0 auto; width: 74px; height: 50px; border-radius: 25px; display: grid; place-items: center;
+  background: var(--metal); border: 1px solid var(--metal-edge); box-shadow: 0 2px 0 var(--ledge-color);
 }
-.presence.is-busy .presence__door { background: var(--accent); }
+.lock__window {
+  width: 56px; height: 26px; border-radius: 13px; background: var(--lock-window); display: grid; place-items: center;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.6);
+}
+.lock__text { font: 700 12px/1 var(--font-body); letter-spacing: 1.5px; color: var(--vacant); transition: color var(--dur-fast); }
+.presence.is-busy .lock__text { color: var(--occupied); }
 .presence b { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-lg); }
 .presence small { color: var(--text-soft); font-size: var(--fs-sm); }
 
-/* --- Flush plate: sistemin imza bileşeni ------------------------------- */
-.plate { background: var(--surface-plate); border-radius: var(--r-plate); padding: 18px; box-shadow: var(--elev-plate); }
-.plate__keys { display: grid; grid-template-columns: 2fr 3fr; gap: var(--sp-3); height: 240px; }
+/* --- Flush plate: çift sifonlu krom duvar paneli (imza bileşen) ------- */
+.plate {
+  border-radius: var(--r-plate); padding: 22px; border: 1px solid var(--metal-edge); box-shadow: var(--elev-plate);
+  background:
+    var(--screw) left 9px top 9px / 12px 12px no-repeat,
+    var(--screw) right 9px top 9px / 12px 12px no-repeat,
+    var(--screw) left 9px bottom 9px / 12px 12px no-repeat,
+    var(--screw) right 9px bottom 9px / 12px 12px no-repeat,
+    var(--metal);
+}
+.plate__keys {
+  display: grid; grid-template-columns: 2fr 3fr; gap: 6px; height: 232px; padding: 6px;
+  border-radius: 26px; background: var(--metal-edge); box-shadow: inset 0 2px 5px rgba(0,0,0,.25);
+}
 .flush-key {
-  border-radius: var(--r-lg); background: var(--surface-key); position: relative; overflow: hidden;
+  border-radius: 20px; background: var(--key); position: relative; overflow: hidden;
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: var(--sp-4);
-  text-align: left; box-shadow: var(--elev-key);
+  text-align: left; box-shadow: var(--elev-key); padding: 14px;
   transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .flush-key:active, .flush-key.is-pressed { transform: translateY(5px); box-shadow: var(--elev-key-pressed); }
-.flush-key__ico { position: absolute; top: var(--sp-4); left: var(--sp-4); font-size: 30px; }
-.flush-key__lbl { font-family: var(--font-display); font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.flush-key__sym { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); height: 54px; fill: var(--key-symbol); }
+.flush-key__lbl { font-family: var(--font-display); font-size: 20px; white-space: nowrap; line-height: var(--lh-tight); }
 .flush-key__hint { font-size: var(--fs-xs); color: var(--text-soft); margin-top: var(--sp-1); }
-.flush-key--big .flush-key__ico { font-size: 44px; }
 .flush-key--big .flush-key__lbl { font-size: var(--fs-2xl); }
 
 .ripple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
@@ -102,13 +118,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
   position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%;
   background: radial-gradient(circle, var(--ripple), transparent 70%);
   animation: swirl var(--dur-ripple) ease-out forwards;
+  border: 3px solid var(--ripple); background-clip: padding-box;
 }
-@keyframes swirl { to { transform: scale(14); opacity: 0; } }
+@keyframes swirl { to { transform: scale(14) rotate(540deg); opacity: 0; } }
 
 /* --- Tile action: küçük fayans tuşlar ---------------------------------- */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .tile {
-  background: var(--surface); border-radius: 16px; padding: var(--sp-3) 6px 10px;
+  background: linear-gradient(135deg, var(--glaze), transparent 45%), var(--surface); border-radius: 16px; padding: var(--sp-3) 6px 10px;
   font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.2; box-shadow: var(--elev-1);
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
 }
@@ -120,17 +137,38 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
 .status { text-align: center; min-height: 24px; margin: var(--sp-3) 0 var(--sp-1); font-weight: var(--fw-medium); color: var(--text-soft); }
 .status.is-error { color: var(--danger); }
 
-/* --- Log list ---------------------------------------------------------- */
-.score { display: flex; align-items: baseline; gap: 10px; margin-bottom: var(--sp-3); }
+/* --- Toilet paper: geçmiş, rulodan sarkan kağıt ----------------------- */
+.roll-wrap { position: relative; margin-top: 22px; padding-bottom: 12px; }
+.roll-holder { height: 10px; margin: 0 2px; border-radius: 5px; background: var(--metal); border: 1px solid var(--metal-edge); position: relative; z-index: 0; }
+.roll {
+  height: 40px; margin: -25px 6px 0; border-radius: 20px; background: var(--roll); position: relative; z-index: 1;
+  box-shadow: 0 4px 0 var(--ledge-color);
+}
+.roll::before {
+  content: ""; position: absolute; left: 4px; top: 4px; width: 22px; height: 32px; border-radius: 50%;
+  background: radial-gradient(ellipse, var(--roll-core) 0 35%, #fff 38% 100%); opacity: .9;
+}
+.paper {
+  position: relative; margin: -8px 18px 0; padding: 22px 18px 10px; background: var(--paper); color: var(--paper-text);
+  box-shadow: 0 1px 0 var(--paper-line) inset;
+  background-image: radial-gradient(circle, var(--paper-line) 1px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+.paper::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
+  background:
+    linear-gradient(135deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, var(--paper) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
+}
+.score { display: flex; align-items: baseline; gap: 10px; margin-bottom: var(--sp-2); }
 .score .t-heading { flex: 1; }
-.tally { font-size: var(--fs-sm); color: var(--text-soft); }
-.tally b { color: var(--text); font-size: 18px; }
+.tally { font-size: var(--fs-sm); opacity: .75; }
+.tally b { font-size: 18px; }
 .log { list-style: none; margin: 0; padding: 0; }
-.log li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-2); padding: 9px 0; border-top: 1px dashed var(--divider); font-size: 15px; }
-.log li:first-child { border-top: none; }
+.log li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--sp-2); padding: 10px 0; border-top: 2px dashed var(--paper-line); font-size: 15px; }
 .log .e { font-size: 18px; }
-.log time { color: var(--text-soft); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-.log li.empty { display: block; color: var(--text-soft); padding: 6px 0; }
+.log time { opacity: .65; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.log li.empty { display: block; opacity: .7; padding: 8px 0; }
 
 /* --- Steps & code ------------------------------------------------------ */
 .steps { margin: 10px 0 0; padding-left: 22px; }

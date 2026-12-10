@@ -51,6 +51,22 @@
   --ripple:        rgba(110, 190, 170, .55);
   --focus:         var(--petrol-900);
 
+  /* Banyo malzemeleri */
+  --glaze:         rgba(255,255,255,.45);                 /* fayans sırrı parlaması */
+  --metal:         linear-gradient(150deg, #fdfefe 0%, #d3dcda 38%, #f4f7f6 52%, #b8c4c1 100%);
+  --metal-edge:    #a9b6b3;
+  --screw:         radial-gradient(circle, #eef2f1 0 3px, #8e9c99 3.5px 5px, transparent 5.5px);
+  --key:           linear-gradient(170deg, #ffffff, #e9efed);
+  --key-symbol:    #7f9a94;
+  --vacant:        #2f9e6b;
+  --occupied:      #d9443f;
+  --lock-window:   #0f1f1d;
+  --paper:         #fffdf6;
+  --paper-line:    #e7e1cf;
+  --paper-text:    #3d3a31;
+  --roll:          linear-gradient(180deg, #ffffff, #efe9d8 60%, #d9d1ba);
+  --roll-core:     #c9b48a;
+
   /* Gölge = "derz çıkıntısı": her yüzey fayansın üstüne oturur */
   --ledge-color:   var(--mint-300);
   --key-ledge:     var(--chrome-300);
@@ -109,6 +125,16 @@
     --danger-ledge:  #24100f;
     --ripple:        rgba(160, 220, 200, .35);
     --focus:         var(--duck-400);
+    --glaze:         rgba(255,255,255,.06);
+    --metal:         linear-gradient(150deg, #5d706c 0%, #34443f 40%, #51625e 52%, #2a3834 100%);
+    --metal-edge:    #1d2a27;
+    --screw:         radial-gradient(circle, #8a9a96 0 3px, #26332f 3.5px 5px, transparent 5.5px);
+    --key:           linear-gradient(170deg, #3a4b47, #2c3b37);
+    --key-symbol:    #8fb3aa;
+    --paper:         #e9e4d4;
+    --paper-line:    #c9c1aa;
+    --paper-text:    #2e2b23;
+    --roll:          linear-gradient(180deg, #f1ecdd, #d6cfb9 60%, #b5ad95);
     --ledge-color:   var(--petrol-950);
     --key-ledge:     #0f2a26;
     --elev-plate: 0 1px 0 rgba(255,255,255,.08) inset, 0 10px 0 -2px var(--petrol-950), 0 18px 30px -12px rgba(0,0,0,.6);

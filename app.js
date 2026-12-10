@@ -161,8 +161,8 @@ async function loadLog() {
     const them = other(cfg.role), last = items.find(x => sender(x) === them);
     const inside = last && INSIDE.includes(kindOf(last)) && Date.now() / 1000 - last.time < 3600;
     $("presence").classList.toggle("is-busy", !!inside);
-    $("doorIco").textContent = inside ? MSGS[kindOf(last)].e : "🚪";
-    $("presTitle").textContent = inside ? `${nameOf(them)} şu an içeride` : `${nameOf(them)} dışarıda`;
+    $("lockText").textContent = inside ? "DOLU" : "BOŞ";
+    $("presTitle").textContent = inside ? `${nameOf(them)} içeride ${MSGS[kindOf(last)].e}` : `${nameOf(them)} dışarıda`;
     $("presSub").textContent = last ? `Son hareket ${ago(last.time)}` : "Son 12 saatte hareket yok";
 
     $("log").innerHTML = items.length ? items.slice(0, 30).map(x => {

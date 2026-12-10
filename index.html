@@ -78,14 +78,14 @@
     <p id="installHint" class="banner hide" style="margin:0 0 14px">Uygulama gibi kullanmak için Safari'de Paylaş → Ana Ekrana Ekle.</p>
 
     <div class="card presence" id="presence" style="margin-bottom:18px">
-      <div class="presence__door" id="doorIco">🚪</div>
+      <div class="lock" aria-hidden="true"><span class="lock__window"><span class="lock__text" id="lockText">BOŞ</span></span></div>
       <div><b id="presTitle">—</b><small id="presSub">—</small></div>
     </div>
 
     <div class="plate">
       <div class="plate__keys">
-        <button class="flush-key" data-kind="toilet"><span class="flush-key__ico">💧</span><span class="flush-key__lbl">Küçük iş</span><span class="flush-key__hint">Hemen dönerim</span></button>
-        <button class="flush-key flush-key--big" data-kind="poop"><span class="flush-key__ico">💩</span><span class="flush-key__lbl">Büyük iş</span><span class="flush-key__hint">Biraz sürer</span></button>
+        <button class="flush-key" data-kind="toilet"><svg class="flush-key__sym" viewBox="0 0 40 54" aria-hidden="true"><path d="M20 14C15 22 11 28 11 33a9 9 0 0 0 18 0c0-5-4-11-9-19z"/></svg><span class="flush-key__lbl">Küçük iş</span><span class="flush-key__hint">Hemen dönerim</span></button>
+        <button class="flush-key flush-key--big" data-kind="poop"><svg class="flush-key__sym" viewBox="0 0 64 54" aria-hidden="true"><path d="M22 4C14 17 8 26 8 33a14 14 0 0 0 28 0c0-7-6-16-14-29z"/><path d="M46 16c-5 8-8 13-8 17a8 8 0 0 0 16 0c0-4-3-9-8-17z"/></svg><span class="flush-key__lbl">Büyük iş</span><span class="flush-key__hint">Biraz sürer</span></button>
       </div>
     </div>
 
@@ -97,12 +97,16 @@
 
     <div class="status" id="status" role="status" aria-live="polite"></div>
 
-    <div class="card" style="margin-top:14px">
-      <div class="score">
-        <h2 class="t-heading">Son 12 saat</h2>
-        <div class="tally"><span id="stAn">A</span> <b id="stA">0</b> · <span id="stBn">B</span> <b id="stB">0</b></div>
+    <div class="roll-wrap">
+      <div class="roll-holder"></div>
+      <div class="roll"></div>
+      <div class="paper">
+        <div class="score">
+          <h2 class="t-heading">Son 12 saat</h2>
+          <div class="tally"><span id="stAn">A</span> <b id="stA">0</b> · <span id="stBn">B</span> <b id="stB">0</b></div>
+        </div>
+        <ul class="log" id="log"><li class="empty">Yükleniyor…</li></ul>
       </div>
-      <ul class="log" id="log"><li class="empty">Yükleniyor…</li></ul>
     </div>
   </section>
 

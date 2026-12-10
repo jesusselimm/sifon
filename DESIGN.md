@@ -22,13 +22,18 @@ Banyo fayansı metaforu: zemin fayans ızgarası, her yüzey porselen bir parça
 ## Bileşenler
 
 - **card / card--lg**: porselen yüzey
-- **flush-key / flush-key--big**: sifon tuşları, basınca 5px aşağı iner, su dalgası (ripple)
-- **plate**: flush-key'leri taşıyan panel
+- **plate**: çift sifonlu krom duvar paneli, köşelerde vida (`--metal`, `--screw`)
+- **flush-key / flush-key--big**: sifon tuşları; tek damla / çift damla sembolü, basınca 5px iner, dönen su girdabı
+- **lock**: umumi tuvalet kapı kilidi, yeşil BOŞ / kırmızı DOLU (`--vacant`, `--occupied`)
+- **roll-wrap / roll / paper**: tuvalet kağıdı rulosu; geçmiş kağıda yazılır, satırlar yırtma çizgisiyle ayrılır, alt kenar yırtık
 - **tile / tile--danger**: küçük fayans aksiyonlar
-- **presence**: karşı tarafın kapı durumu, meşgulken `is-busy` ile ördek sarısı
+- **presence**: kilit + karşı tarafın durumu, meşgulken `is-busy`
 - **btn / btn--ghost / btn--sm**, **icon-btn**, **input**, **segmented**, **banner**, **status**, **log**, **code**
 
 ## Kurallar
+
+- Her bileşen banyoda gerçekten var olan bir nesneye dayanır (fayans, krom panel, kilit, rulo). Yeni bileşen de böyle seçilir.
+- Duvar fayanslarında ve küçük tuşlarda sır parlaması (`--glaze`) bulunur.
 
 - Sarı (`--accent`) yalnız "meşgul" ve "dikkat" anlamında kullanılır.
 - Kırmızı yalnız acil durum (kağıt bitti) ve hata içindir.

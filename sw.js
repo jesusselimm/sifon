@@ -1,5 +1,5 @@
 // Uygulama kabuğunu önbellekte tutar; ntfy istekleri her zaman ağdan gider.
-const CACHE = "sifon-v1";
+const CACHE = "sifon-v2";
 const SHELL = ["./", "index.html", "tokens.css", "components.css", "app.js", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
