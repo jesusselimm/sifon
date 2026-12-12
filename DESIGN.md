@@ -35,6 +35,8 @@ Arayüzde emoji kullanılmaz; emoji yalnız ntfy bildirim metinlerinde kalır. Y
 - **presence**: 48'lik ikon kutusu (açık/kapalı kapı) + metin + durum çipi Boş/Dolu (`--vacant`, `--occupied`)
 - **roll-wrap / roll / paper**: rulo blok genişliğinde, kağıt iki yandan eşit 16 içeride; satırlar 44 yüksekliğinde, yırtma çizgisiyle ayrılır
 - **toast**: geri bildirim ekranın altında belirir, akışı itmez
+- **sheet**: arşivde her gün bir kağıt yaprağı; rulodaki kağıtla aynı doku ve renk
+- **week-chart**: haftalık sütunlar; alt kısım birinci kişi (`--strong`), üstü ikinci kişi (`--accent`). Yükseklik veriden `--v`/`--max` özel özellikleriyle gelir; satır içi stil yalnız bu veri değeri için kullanılır
 - **tile / tile--danger**: küçük fayans aksiyonlar
 - **btn / btn--ghost / btn--sm**, **icon-btn**, **input**, **segmented**, **banner**, **status**, **log**, **code**
 

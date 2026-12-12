@@ -221,6 +221,35 @@ h1, h2, p, ol, ul { margin: 0; }
 .log time { opacity: .65; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .log li.empty { display: flex; align-items: center; opacity: .7; }
 
+/* --- Arşiv ------------------------------------------------------------- */
+.score--block { padding-bottom: 0; }
+.week-range { font-size: var(--fs-xs); }
+.people { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.person { display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: var(--sp-3); min-height: 28px; font-size: var(--fs-sm); }
+.person__n { display: inline-flex; align-items: center; gap: var(--sp-1); min-width: 44px; justify-content: flex-end; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.person__n .i { width: 18px; height: 18px; color: var(--text-soft); }
+.dot { width: 12px; height: 12px; border-radius: var(--r-full); }
+.dot--a, .week-bar--a { background: var(--strong); }
+.dot--b, .week-bar--b { background: var(--accent); }
+/* Sütun yüksekliği veriden gelir: --v (o günün sayısı) / --max (haftanın en yüksek günü). */
+.week-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-2); }
+.week-col { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-1); }
+.week-bars {
+  height: 88px; display: flex; flex-direction: column-reverse; gap: 2px;
+  border-radius: 8px; background: var(--surface-sunk); overflow: hidden;
+}
+.week-bar { height: calc(var(--v) / var(--max) * 100%); flex: none; }
+.week-day { text-align: center; font-size: var(--fs-xs); color: var(--text-soft); }
+.week-col.is-today .week-day { color: var(--text); font-weight: var(--fw-semibold); }
+.week-col.is-future .week-bars { opacity: .5; }
+/* Her gün bir kağıt yaprağı */
+.sheet {
+  padding: var(--pad-block) var(--pad-block) var(--sp-2); border-radius: var(--r-block); box-shadow: var(--elev-1);
+  background-color: var(--paper); color: var(--paper-text);
+  background-image: radial-gradient(circle, var(--paper-line) 1px, transparent 1.5px); background-size: 10px 10px;
+}
+.fine-print { font-size: var(--fs-xs); color: var(--text-soft); text-align: center; }
+
 /* --- Adımlar & kod ----------------------------------------------------- */
 .steps { padding-left: 20px; display: flex; flex-direction: column; gap: var(--sp-3); }
 .steps .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }

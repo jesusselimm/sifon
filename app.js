@@ -9,7 +9,6 @@ const MSGS = {
   long:   { i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "hourglass_flowing_sand", sent: "Uzun süreceği bildirildi" },
   paper:  { i: "toilet-paper",     t: "kağıtsız kaldı, yardım!", tags: "roll_of_paper",          sent: "Yardım çağrıldı", prio: 5 },
 };
-const OLD_TAGS = { white_check_mark: "out", iphone: "long", rotating_light: "paper" };
 const INSIDE = ["toilet", "poop", "long", "paper"];
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // karışan karakterler yok (0/O, 1/I/L)
 
@@ -32,12 +31,13 @@ const cleanPair = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0
 const publish = body => fetch(NTFY, { method: "POST", body: JSON.stringify(body) });
 
 /* ---------- ekranlar ---------- */
-const SCREENS = ["install", "welcome", "started", "joining", "notify", "settings", "app"];
+const SCREENS = ["install", "welcome", "started", "joining", "notify", "settings", "app", "archive"];
 function show(id) {
   SCREENS.forEach(s => $(s).classList.toggle("hide", s !== id));
   window.scrollTo(0, 0);
   if (id === "app") showApp();
   if (id === "settings") fillSettings();
+  if (id === "archive") renderArchive();
 }
 
 /* ---------- kurulum ---------- */
@@ -205,6 +205,7 @@ async function send(kind, el) {
     // Tek emoji etiketi: ntfy başlığa emoji koyar, uygulama türü bundan okur.
     const r = await publish({ topic: topic(other(cfg.role)), title: me, message: `${me} ${m.t}`, tags: [m.tags], priority: m.prio || 4, click: APP_URL });
     if (!r.ok) throw new Error(r.status);
+    archivePut([await r.json()]).catch(() => {});
     toast(m.sent);
     if (navigator.vibrate) navigator.vibrate(30);
     setTimeout(loadLog, 700);
@@ -219,11 +220,11 @@ function ago(sec) {
   if (m < 60) return `${m} dk önce`;
   return `${Math.floor(m / 60)} sa ${m % 60} dk önce`;
 }
-function kindOf(x) {
-  const tags = x.tags || [], k = tags.find(t => t.startsWith("k_"));
-  if (k) return k.slice(2);
-  for (const t of tags) { const hit = Object.keys(MSGS).find(n => MSGS[n].tags === t) || OLD_TAGS[t]; if (hit) return hit; }
-  return "";
+const kindOf = kindOfMsg; // store.js
+
+function logItem(kind, message, time) {
+  const t = new Date(time * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  return `<li><svg class="i e" aria-hidden="true"><use href="#i-${MSGS[kind].i}"/></svg><span>${esc(message)}</span><time>${t}</time></li>`;
 }
 
 async function loadLog() {
@@ -231,6 +232,7 @@ async function loadLog() {
   try {
     const r = await fetch(`${NTFY}/${topic("a")},${topic("b")}/json?poll=1&since=12h`, { cache: "no-store" });
     const all = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l)).filter(x => x.event === "message");
+    archivePut(all).catch(() => {}); // 12 saatten eskisi ntfy'dan silinir, arşivde kalsın
     // -a konusuna gideni b gönderir, -b'ye gideni a gönderir
     const sender = x => (x.topic.endsWith("-a") ? "b" : "a");
     const them = other(cfg.role);
@@ -259,14 +261,80 @@ async function loadLog() {
     $("presTitle").textContent = cfg.pending ? "Sevgilin henüz bağlanmadı" : inside ? `${nameOf(them)} içeride` : `${nameOf(them)} dışarıda`;
     $("presSub").textContent = cfg.pending ? `Eşleşme kodun: ${fmtPair(cfg.pair)}` : last ? `Son hareket ${ago(last.time)}` : "Son 12 saatte hareket yok";
 
-    $("log").innerHTML = items.length ? items.slice(0, 30).map(x => {
-      const k = kindOf(x), t = new Date(x.time * 1000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-      return `<li><svg class="i e" aria-hidden="true"><use href="#i-${MSGS[k].i}"/></svg><span>${esc(x.message)}</span><time>${t}</time></li>`;
-    }).join("") : `<li class="empty">Henüz kimse gitmedi. İlk basan sen ol.</li>`;
+    $("log").innerHTML = items.length ? items.slice(0, 30).map(x => logItem(kindOf(x), x.message, x.time)).join("")
+      : `<li class="empty">Henüz kimse gitmedi. İlk basan sen ol.</li>`;
   } catch (e) {
     $("presSub").textContent = "Durum şu an alınamıyor";
     $("log").innerHTML = `<li class="empty">Geçmiş yüklenemedi. Bağlantı gelince kendiliğinden yenilenir.</li>`;
   }
+}
+
+/* ---------- arşiv ----------
+   Bu telefonda biriken hareketler (store.js). Yalnız şimdiki eşleşmenin kayıtları gösterilir. */
+const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const dayKey = t => dayStart(t * 1000).getTime();
+const isVisit = r => r.kind === "toilet" || r.kind === "poop";
+const senderOf = x => (x.topic.endsWith("-a") ? "b" : "a");
+function dayTitle(ms) {
+  const diff = Math.round((dayStart(Date.now()) - ms) / 864e5);
+  if (diff === 0) return "Bugün";
+  if (diff === 1) return "Dün";
+  return new Date(ms).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
+}
+const pad = n => String(n).padStart(2, "0");
+
+async function renderArchive() {
+  let rows = [];
+  try { rows = await archiveAll(); } catch (e) {}
+  rows = rows.filter(r => r.topic.startsWith(cfg.code + "-") && MSGS[r.kind]).sort((a, b) => b.time - a.time);
+
+  // Bu hafta: pazartesiden pazara
+  const now = new Date(), monday = dayStart(now);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  const week = rows.filter(r => r.time * 1000 >= monday.getTime());
+  const visits = week.filter(isVisit);
+  $("weekRange").textContent = monday.getMonth() === sunday.getMonth()
+    ? `${monday.getDate()}–${sunday.toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}`
+    : `${monday.toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} – ${sunday.toLocaleDateString("tr-TR", { day: "numeric", month: "short" })}`;
+
+  const n = (who, kind) => week.filter(r => senderOf(r) === who && r.kind === kind).length;
+  const ico = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  $("weekPeople").innerHTML = ["a", "b"].map(w => `<li class="person">
+      <span class="dot dot--${w}"></span><b>${esc(nameOf(w))}</b>
+      <span class="person__n" aria-label="Çiş">${ico("drop")}${n(w, "toilet")}</span>
+      <span class="person__n" aria-label="Kakiş">${ico("toilet")}${n(w, "poop")}</span></li>`).join("");
+
+  // Gün gün sütunlar: alt kısım birinci kişi, üstü ikinci kişi. Yükseklik veriden gelir (--v / --max).
+  const todayIdx = (now.getDay() + 6) % 7;
+  const per = WEEKDAYS.map((_, i) => {
+    const k = monday.getTime() + i * 864e5, v = visits.filter(r => dayKey(r.time) === dayStart(k).getTime());
+    return { a: v.filter(r => senderOf(r) === "a").length, b: v.filter(r => senderOf(r) === "b").length };
+  });
+  const chart = $("weekChart");
+  chart.style.setProperty("--max", Math.max(1, ...per.map(p => p.a + p.b)));
+  chart.innerHTML = per.map((p, i) => `<div class="week-col${i === todayIdx ? " is-today" : ""}${i > todayIdx ? " is-future" : ""}">
+      <div class="week-bars">${p.a ? `<span class="week-bar week-bar--a" style="--v:${p.a}"></span>` : ""}${p.b ? `<span class="week-bar week-bar--b" style="--v:${p.b}"></span>` : ""}</div>
+      <span class="week-day">${WEEKDAYS[i]}</span></div>`).join("");
+
+  // Öne çıkanlar
+  const hours = {}; visits.forEach(r => { const h = new Date(r.time * 1000).getHours(); hours[h] = (hours[h] || 0) + 1; });
+  const peak = Object.entries(hours).sort((x, y) => y[1] - x[1])[0];
+  $("weekTotal").textContent = visits.length ? `${visits.length} ziyaret` : "Henüz yok";
+  $("weekPeak").textContent = peak ? `${pad(+peak[0])}:00 – ${pad((+peak[0] + 1) % 24)}:00` : "—";
+  $("weekPaper").textContent = `${week.filter(r => r.kind === "paper").length} kez`;
+
+  // Günler: her gün bir kağıt yaprağı
+  const groups = new Map();
+  rows.forEach(r => { const k = dayKey(r.time); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  $("days").innerHTML = groups.size ? [...groups].slice(0, 60).map(([k, list]) => {
+    const v = list.filter(isVisit), ca = v.filter(r => senderOf(r) === "a").length, cb = v.length - ca;
+    return `<article class="sheet">
+      <div class="score"><h3 class="t-heading">${esc(dayTitle(k))}</h3>
+        <div class="tally">${esc(nameOf("a"))} <b>${ca}</b> · ${esc(nameOf("b"))} <b>${cb}</b></div></div>
+      <ul class="log">${list.map(r => logItem(r.kind, r.message, r.time)).join("")}</ul></article>`;
+  }).join("") : `<article class="sheet"><ul class="log"><li class="empty">Arşiv yeni başladı. Bundan sonraki her hareket burada birikecek.</li></ul></article>`;
 }
 
 /* ---------- bağlama ---------- */
@@ -290,6 +358,8 @@ $("pushBtn").addEventListener("click", () => enablePush(false));
 $("pushHint").addEventListener("click", () => enablePush(false));
 $("testBtn").addEventListener("click", testNotify);
 $("resetBtn").addEventListener("click", resetPair);
+$("archiveBtn").addEventListener("click", () => show("archive"));
+$("archiveBack").addEventListener("click", () => show("app"));
 document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => send(b.dataset.kind, b)));
 
 // Yenileme: eşleşme beklenirken 5 sn'de bir, sonra 30 sn'de bir.

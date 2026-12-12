@@ -1,6 +1,7 @@
 // Uygulama kabuğunu önbellekte tutar, ntfy.sh'ten gelen Web Push bildirimlerini gösterir.
-const CACHE = "sifon-v15";
-const SHELL = ["./", "index.html", "tokens.css?v=15", "components.css?v=15", "app.js?v=15", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
+importScripts("store.js?v=16");
+const CACHE = "sifon-v16";
+const SHELL = ["./", "index.html", "tokens.css?v=16", "components.css?v=16", "store.js?v=16", "app.js?v=16", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
 const EMOJI = { droplet: "💧", poop: "💩", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔", tada: "🎉",
   white_check_mark: "✅", iphone: "📱", rotating_light: "🚨" };
 
@@ -48,7 +49,8 @@ self.addEventListener("push", e => {
   } else if (d.event === "subscription_expiring") {
     body = "Bildirimler kapanmak üzere. Tazelemek için Sifon'u bir kez aç.";
   }
-  e.waitUntil(self.registration.showNotification(title, { body, tag, data: { url }, icon: "icons/icon-192.png", badge: "icons/icon-192.png" }));
+  const saved = d.event === "message" && d.message ? archivePut([d.message]).catch(() => {}) : null; // arşive yaz (store.js)
+  e.waitUntil(Promise.all([saved, self.registration.showNotification(title, { body, tag, data: { url }, icon: "icons/icon-192.png", badge: "icons/icon-192.png" })]));
 });
 
 self.addEventListener("notificationclick", e => {
