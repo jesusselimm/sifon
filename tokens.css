@@ -23,6 +23,8 @@
   --chrome-300: #c9d8d2;
   --duck-400: #ffc83d;   /* lastik ördek */
   --duck-600: #b07d00;
+  --duck-500: #efb320;   /* çiş: ördekten bir tık koyu */
+  --cocoa-500: #8b5a2b;  /* kakiş */
   --red-50:  #fff1f1;
   --red-200: #f2c3c4;
   --red-500: #e5484d;
@@ -60,6 +62,8 @@
   --key-symbol:    #7f9a94;
   --vacant:        #2f9e6b;
   --occupied:      #d9443f;
+  --pee:           var(--duck-500);   /* çiş tuşu vurgusu */
+  --poo:           var(--cocoa-500);  /* kakiş tuşu vurgusu */
   --lock-window:   #0f1f1d;
   --paper:         #fffdf6;
   --paper-line:    #e7e1cf;
@@ -76,6 +80,7 @@
   --elev-plate: 0 1px 0 #fff inset, 0 10px 0 -2px var(--ledge-color), 0 18px 30px -12px rgba(19,64,59,.35);
   --elev-key: 0 -2px 0 rgba(255,255,255,.9) inset, 0 6px 0 var(--key-ledge);
   --elev-key-pressed: 0 -2px 0 rgba(255,255,255,.9) inset, 0 1px 0 var(--key-ledge);
+  --elev-key-hover: 0 -2px 0 rgba(255,255,255,.9) inset, 0 8px 0 var(--key-ledge);
 
   /* TİPOGRAFİ ------------------------------------------------------------- */
   --font-display: "Coiny", "Arial Rounded MT Bold", system-ui, sans-serif;
@@ -148,5 +153,6 @@
     --elev-plate: 0 1px 0 rgba(255,255,255,.08) inset, 0 10px 0 -2px var(--petrol-950), 0 18px 30px -12px rgba(0,0,0,.6);
     --elev-key: 0 -2px 0 rgba(255,255,255,.08) inset, 0 6px 0 var(--key-ledge);
     --elev-key-pressed: 0 -2px 0 rgba(255,255,255,.08) inset, 0 1px 0 var(--key-ledge);
+    --elev-key-hover: 0 -2px 0 rgba(255,255,255,.08) inset, 0 8px 0 var(--key-ledge);
   }
 }

@@ -1,8 +1,8 @@
 // Arşiv: ntfy.sh mesajları 12 saat tutar, o yüzden her hareket telefonun kendi hafızasına (IndexedDB) yazılır.
 // Bu dosyayı hem sayfa (app.js) hem arka plan betiği (sw.js) kullanır: bildirim gelince uygulama kapalıyken de kaydedilir.
-const ARCHIVE_KINDS = ["toilet", "poop", "out", "long", "paper"];
+const ARCHIVE_KINDS = ["toilet", "poop", "in", "out", "long", "paper"];
 const KIND_TAGS = {
-  droplet: "toilet", poop: "poop", door: "out", hourglass_flowing_sand: "long", roll_of_paper: "paper",
+  droplet: "toilet", poop: "poop", toilet: "in", door: "out", hourglass_flowing_sand: "long", roll_of_paper: "paper",
   white_check_mark: "out", iphone: "long", rotating_light: "paper", // eski sürümün etiketleri
 };
 

@@ -4,12 +4,15 @@ const VAPID = "BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tP
 const APP_URL = location.origin + location.pathname;
 const MSGS = {
   toilet: { i: "drop",             t: "çişte",                   tags: "droplet",                sent: "Çiş bildirildi" },
-  poop:   { i: "toilet",           t: "kakişte",                 tags: "poop",                   sent: "Kakiş bildirildi" },
-  out:    { i: "door-open",        t: "tuvaletten çıktı",        tags: "door",                   sent: "Çıktığın bildirildi" },
+  poop:   { i: "poop",             t: "kakişte",                 tags: "poop",                   sent: "Kakiş bildirildi" },
+  in:     { i: "door",             t: "tuvalette",               tags: "toilet",                 sent: "Kapın kilitlendi" },
+  out:    { i: "door-open",        t: "tuvaletten çıktı",        tags: "door",                   sent: "Kapın açıldı, çıktığın bildirildi" },
   long:   { i: "hourglass-medium", t: "uzun süre tuvalette",     tags: "hourglass_flowing_sand", sent: "Uzun süreceği bildirildi" },
   paper:  { i: "toilet-paper",     t: "kağıtsız kaldı, yardım!", tags: "roll_of_paper",          sent: "Yardım çağrıldı", prio: 5 },
 };
-const INSIDE = ["toilet", "poop", "long", "paper"];
+// İçeride sayılma süresi (sn): son hareketten bu kadar sonra kapı yeniden "Boş" görünür.
+const STAY = { toilet: 5 * 60, poop: 15 * 60, in: 15 * 60, long: 30 * 60, paper: 15 * 60 };
+const isIn = x => !!x && !!STAY[kindOf(x)] && Date.now() / 1000 - x.time < STAY[kindOf(x)];
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // karışan karakterler yok (0/O, 1/I/L)
 
 /* ---------- durum ----------
@@ -114,6 +117,7 @@ function fillSettings() {
   $("setCode").textContent = cfg.pair ? fmtPair(cfg.pair) : cfg.code;
   $("setShare").classList.toggle("hide", !(cfg.role === "a" && cfg.pair));
   updPushUI();
+  updSoundUI();
 }
 async function resetPair() {
   if (!confirm("Eşleşme bu telefondan silinsin mi? Yeni bir kodla baştan kurarsın.")) return;
@@ -199,14 +203,19 @@ function ripple(el) {
 async function send(kind, el) {
   const m = MSGS[kind], me = nameOf(cfg.role);
   ripple(el);
+  playOwn(kind, el);
   if (cfg.pending) { toast("Sevgilin henüz bağlanmadı, kodu ona gönder", true); return; }
   toast("Gönderiliyor…");
   try {
     // Tek emoji etiketi: ntfy başlığa emoji koyar, uygulama türü bundan okur.
     const r = await publish({ topic: topic(other(cfg.role)), title: me, message: `${me} ${m.t}`, tags: [m.tags], priority: m.prio || 4, click: APP_URL });
     if (!r.ok) throw new Error(r.status);
-    archivePut([await r.json()]).catch(() => {});
+    const sentMsg = await r.json();
+    archivePut([sentMsg]).catch(() => {});
+    // Sunucudaki liste bu mesajı gösterene kadar kilidin durumunu yerel bilgiyle tut.
+    pendingMine = { id: sentMsg.id, until: Date.now() + 60000 };
     toast(m.sent);
+    if (kind !== "long" && kind !== "paper") setLock(kind !== "out");
     if (navigator.vibrate) navigator.vibrate(30);
     setTimeout(loadLog, 700);
   } catch (e) {
@@ -254,7 +263,12 @@ async function loadLog() {
     $("stA").textContent = cA; $("stB").textContent = cB;
 
     const last = items.find(x => sender(x) === them);
-    const inside = !cfg.pending && last && INSIDE.includes(kindOf(last)) && Date.now() / 1000 - last.time < 3600;
+    const inside = !cfg.pending && isIn(last);
+    // Senin kapın: kendi son hareketinden (çiş/kakiş/kilit → Dolu, çıktım ya da süre dolunca → Boş)
+    if (pendingMine && (all.some(x => x.id === pendingMine.id) || Date.now() > pendingMine.until)) pendingMine = null;
+    if (!lockBusy && !pendingMine) setLock(isIn(items.find(x => sender(x) === cfg.role)));
+    lastThem = last || null;
+    queueSound(last);
     $("presence").classList.toggle("is-busy", !!inside);
     $("stateChip").textContent = cfg.pending ? "Bekleniyor" : inside ? "Dolu" : "Boş";
     $("presIcon").setAttribute("href", inside ? "#i-door" : "#i-door-open");
@@ -268,6 +282,121 @@ async function loadLog() {
     $("log").innerHTML = `<li class="empty">Geçmiş yüklenemedi. Bağlantı gelince kendiliğinden yenilenir.</li>`;
   }
 }
+
+/* ---------- sesler ----------
+   Gerçek kayıtlar (sounds/KAYNAK.md). iPhone ses için bir dokunuş ister;
+   açılışta çalamazsak "Dinlemek için dokun" şeridi çıkar, ekrana ilk dokunuşta çalar. */
+const SOUNDS = { toilet: "sounds/cis.mp3?v=1", poop: "sounds/kakis.mp3?v=1" };
+let actx, curSrc = null, unheard = null, lastThem = null;
+const decoded = {}, loading = {};
+const soundOn = () => localStorage.getItem("sound") !== "off";
+const audio = () => (actx ||= new (window.AudioContext || window.webkitAudioContext)());
+// Dosyaları önceden çöz: çalma anı dokunuşa denk gelsin, beklemesin.
+function preloadSounds() {
+  try {
+    const ctx = audio();
+    return Promise.all(Object.entries(SOUNDS).map(([k, url]) => loading[k] ||= fetch(url)
+      .then(r => r.arrayBuffer())
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+      .then(buf => { decoded[k] = buf; })
+      .catch(() => { delete loading[k]; })));
+  } catch (e) { return Promise.resolve(); }
+}
+function playSound(kind) {
+  if (!SOUNDS[kind] || !soundOn() || !decoded[kind]) return false;
+  try {
+    const ctx = audio(); if (ctx.state !== "running") return false;
+    try { curSrc?.stop(); } catch (e) {} // üst üste binmesin
+    const src = ctx.createBufferSource(); src.buffer = decoded[kind];
+    src.connect(ctx.destination); src.start(); curSrc = src;
+    return true;
+  } catch (e) { return false; }
+}
+// Sevgilinin son çiş/kakişi daha önce dinlenmediyse ve 1 saatten yeniyse sırala.
+function queueSound(last) {
+  if (!last || !SOUNDS[kindOf(last)] || !soundOn()) return;
+  if (localStorage.getItem("heard") === last.id || Date.now() / 1000 - last.time > 3600) return;
+  unheard = { id: last.id, kind: kindOf(last), who: nameOf(other(cfg.role)) };
+  tryUnheard();
+}
+function tryUnheard() {
+  if (unheard && playSound(unheard.kind)) { localStorage.setItem("heard", unheard.id); unheard = null; }
+  $("soundHint").classList.toggle("hide", !unheard);
+  if (unheard) $("soundHintText").textContent = `${unheard.who} ${MSGS[unheard.kind].t}. Sesini duymak için dokun.`;
+}
+const readyAudio = () => { const ctx = audio(); return (ctx.state === "running" ? Promise.resolve() : ctx.resume()).then(preloadSounds); };
+function unlockAudio(e) {
+  // Çiş/kakiş tuşuna basılıyorsa o tuşun kendi sesi çalacak, sevgilinin sesini araya sokma.
+  if (e?.target?.closest?.("[data-kind]")) return;
+  try { readyAudio().then(tryUnheard).catch(() => {}); } catch (err) {}
+}
+// Kendi tuşuna basınca o hareketin sesi çalar, simge ses boyunca oynar.
+function playOwn(kind, el) {
+  try {
+    readyAudio().then(() => {
+      if (!playSound(kind) || !el) return;
+      el.classList.add("is-playing"); clearTimeout(el._playT);
+      el._playT = setTimeout(() => el.classList.remove("is-playing"), decoded[kind].duration * 1000);
+    }).catch(() => {});
+  } catch (e) {}
+}
+preloadSounds().then(tryUnheard);
+["pointerup", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+function updSoundUI() {
+  const b = $("soundToggle");
+  b.lastChild.textContent = soundOn() ? "Sesler açık" : "Sesler kapalı";
+  b.classList.toggle("btn--ghost", !soundOn());
+}
+
+/* ---------- kapı kilidi ----------
+   Kaydırınca karar verilir (dokunmak yetmez, yanlışlıkla bildirim gitmesin).
+   Dolu'ya kaydırmak "tuvalette", Boş'a kaydırmak "tuvaletten çıktı" bildirimi gönderir. */
+let lockOn = false, lockBusy = false, pendingMine = null;
+function setLock(on) {
+  lockOn = !!on;
+  const l = $("myLock");
+  l.classList.toggle("is-on", lockOn);
+  l.setAttribute("aria-checked", String(lockOn));
+  $("lockText").textContent = lockOn ? "Dolu" : "Boş";
+  $("lockIcon").setAttribute("href", lockOn ? "#i-door" : "#i-door-open");
+  $("lockThumb").style.transform = "";
+}
+function nudgeLock() {
+  const l = $("myLock"); l.classList.remove("is-nudge"); void l.offsetWidth; l.classList.add("is-nudge");
+  setTimeout(() => l.classList.remove("is-nudge"), 450);
+}
+async function commitLock(on) {
+  if (cfg.pending) { setLock(lockOn); toast("Sevgilin henüz bağlanmadı, kodu ona gönder", true); return; }
+  setLock(on);
+  lockBusy = true;
+  await send(on ? "in" : "out", null);
+  lockBusy = false;
+}
+(() => {
+  const l = $("myLock"), th = $("lockThumb");
+  let x0 = null, moved = 0, range = 0;
+  l.addEventListener("pointerdown", e => {
+    x0 = e.clientX; moved = 0; range = th.offsetWidth;
+    l.setPointerCapture(e.pointerId); l.classList.add("is-dragging");
+  });
+  l.addEventListener("pointermove", e => {
+    if (x0 === null) return;
+    moved = e.clientX - x0;
+    const pos = Math.max(0, Math.min(range, (lockOn ? range : 0) + moved));
+    th.style.transform = `translateX(${pos}px)`;
+  });
+  const end = () => {
+    if (x0 === null) return;
+    l.classList.remove("is-dragging");
+    const pos = (lockOn ? range : 0) + moved, want = pos > range / 2;
+    x0 = null;
+    if (Math.abs(moved) < 8) { setLock(lockOn); nudgeLock(); toast(lockOn ? "Çıkınca Boş'a kaydır" : "Girince Dolu'ya kaydır"); return; }
+    if (want !== lockOn) commitLock(want); else setLock(lockOn);
+  };
+  l.addEventListener("pointerup", end);
+  l.addEventListener("pointercancel", () => { x0 = null; l.classList.remove("is-dragging"); setLock(lockOn); });
+  l.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); commitLock(!lockOn); } });
+})();
 
 /* ---------- arşiv ----------
    Bu telefonda biriken hareketler (store.js). Yalnız şimdiki eşleşmenin kayıtları gösterilir. */
@@ -304,7 +433,7 @@ async function renderArchive() {
   $("weekPeople").innerHTML = ["a", "b"].map(w => `<li class="person">
       <span class="dot dot--${w}"></span><b>${esc(nameOf(w))}</b>
       <span class="person__n" aria-label="Çiş">${ico("drop")}${n(w, "toilet")}</span>
-      <span class="person__n" aria-label="Kakiş">${ico("toilet")}${n(w, "poop")}</span></li>`).join("");
+      <span class="person__n" aria-label="Kakiş">${ico("poop")}${n(w, "poop")}</span></li>`).join("");
 
   // Gün gün sütunlar: alt kısım birinci kişi, üstü ikinci kişi. Yükseklik veriden gelir (--v / --max).
   const todayIdx = (now.getDay() + 6) % 7;
@@ -359,6 +488,10 @@ $("pushHint").addEventListener("click", () => enablePush(false));
 $("testBtn").addEventListener("click", testNotify);
 $("resetBtn").addEventListener("click", resetPair);
 $("archiveBtn").addEventListener("click", () => show("archive"));
+$("soundHint").addEventListener("click", unlockAudio);
+$("presence").addEventListener("click", () => { if (lastThem) setTimeout(() => playSound(kindOf(lastThem)), 50); });
+$("soundToggle").addEventListener("click", () => { localStorage.setItem("sound", soundOn() ? "off" : "on"); updSoundUI(); if (!soundOn()) { unheard = null; tryUnheard(); } });
+$("soundTest").addEventListener("click", () => setTimeout(() => playSound(Math.random() < .5 ? "toilet" : "poop"), 50));
 $("archiveBack").addEventListener("click", () => show("app"));
 document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => send(b.dataset.kind, b)));
 
