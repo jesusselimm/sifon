@@ -78,6 +78,8 @@ function openJoin() {
   $("codeInput").value = ""; $("codeError").classList.add("hide");
   show("joining"); $("codeInput").focus();
 }
+// Kodla katıl ya da yeniden kurulumda geri dön. Kim olduğun adından anlaşılır:
+// ad, bu kodda daha önce görülen bir isimle eşleşirse o rolle geri dönersin; yoksa yeni katılan (b) olursun.
 async function joinPair() {
   const name = $("myName").value.trim();
   const pair = cleanPair($("codeInput").value);
@@ -86,19 +88,46 @@ async function joinPair() {
   const code = "sifon-" + pair.toLowerCase();
   $("joinGo").disabled = true; $("joinGo").textContent = "Kontrol ediliyor…";
   try {
-    const r = await fetch(`${NTFY}/${code}-b/json?poll=1&since=all`, { cache: "no-store" });
-    const hello = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l))
-      .filter(x => x.event === "message" && (x.tags || []).includes("k_hello")).pop();
-    if (!hello) return err("Bu kodu bulamadım. Harfleri kontrol et. Kod 12 saat geçerli; süresi geçtiyse sevgilin Sifon'u bir kez açsın.");
-    cfg = { code, pair, role: "b", nameA: hello.title || "", nameB: name };
+    const r = await fetch(`${NTFY}/${code}-a,${code}-b,${code}-k/json?poll=1&since=all`, { cache: "no-store" });
+    const msgs = (await r.text()).trim().split("\n").filter(Boolean).map(l => JSON.parse(l))
+      .filter(x => x.event === "message" && x.title && x.title !== "Sifon").sort((p, q) => p.time - q.time);
+    const tags = x => x.tags || [];
+    // Her mesajın gönderen rolü: -b'ye a yazar, -a'ya b yazar, -k (yoklama) mesajı rolünü kendi söyler.
+    const roleOf = x => x.topic.endsWith("-k") ? x.message : x.topic.endsWith("-b") ? "a" : "b";
+    const names = { a: new Set(), b: new Set() };
+    msgs.forEach(x => { const ro = roleOf(x); if (names[ro]) names[ro].add(x.title); });
+    const last = ro => [...names[ro]].pop() || "";
+    const norm = s => s.trim().toLocaleLowerCase("tr");
+    const hello = msgs.filter(x => tags(x).includes("k_hello")).pop();
+    const match = ro => [...names[ro]].find(n => norm(n) === norm(name)); // ilk yazılışı korunur
+    let role = null, restored = false, myName = name;
+    if (match("a")) { role = "a"; restored = true; myName = match("a"); }
+    else if (match("b")) { role = "b"; restored = true; myName = match("b"); }
+    else if (hello && !names.b.size) role = "b";
+    if (!role) {
+      if (names.a.size || names.b.size)
+        return err(`Bu kodda ${[last("a"), last("b")].filter(Boolean).join(" ve ")} var. Adını ilk kurulumdaki gibi yaz.`);
+      return err("Bu kodu bulamadım. Harfleri kontrol et. Kod son 12 saatte kullanılmış olmalı; sevgilin Sifon'u bir kez açsın, sonra tekrar dene.");
+    }
+    const other_ = ro => [...names[ro]].find(n => n) || "";
+    cfg = { code, pair, role, nameA: role === "a" ? myName : other_("a"), nameB: role === "b" ? myName : other_("b") };
+    if (role === "a" && !cfg.nameB) cfg.pending = true;
     persist();
-    await publish({ topic: topic("a"), title: name, message: `${name} Sifon'a bağlandı`, tags: ["tada", "k_join"] }).catch(() => {});
+    if (!restored) await publish({ topic: topic("a"), title: name, message: `${name} Sifon'a bağlandı`, tags: ["tada", "k_join"] }).catch(() => {});
+    if (restored) toast("Eşleşme geri yüklendi");
     afterPair();
   } catch (e) {
     err("İnternete ulaşamadım, tekrar dene.");
   } finally {
     $("joinGo").disabled = false; $("joinGo").textContent = "Eşleş";
   }
+}
+// Yoklama: kimsenin abone olmadığı "-k" konusuna adını ve rolünü bırakır (bildirim üretmez).
+// Uygulama silinip yeniden kurulursa kodla geri dönmek bunu kullanır. 6 saatte bir yeter.
+function beacon() {
+  if (!cfg.code || Date.now() - (+localStorage.getItem("beaconAt") || 0) < 6 * 3600e3) return;
+  publish({ topic: `${cfg.code}-k`, title: nameOf(cfg.role), message: cfg.role, tags: ["k_beacon"] })
+    .then(r => { if (r.ok) localStorage.setItem("beaconAt", String(Date.now())); }).catch(() => {});
 }
 function afterPair() {
   if (pushSupported() && Notification.permission !== "granted") {
@@ -183,6 +212,7 @@ function showApp() {
   $("presSub").textContent = "Durum yükleniyor…";
   updPushHint();
   if (cfg.pending) sayHello(); // kod 12 saatten eskiyse tazelensin
+  beacon();
   // Kayıt 60 günde düşmesin diye her açılışta tazele.
   if (pushSupported() && Notification.permission === "granted") enablePush(true);
   loadLog();

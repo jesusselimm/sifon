@@ -13,12 +13,16 @@
 <title>Sifon</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<!-- Yeni dosya adları: iPhone eski (bozuk) ikonu adına göre önbellekte tutuyordu -->
+<link rel="apple-touch-icon" sizes="180x180" href="icons/touch-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/touch-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/touch-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/touch-120.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Coiny&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=21">
-<link rel="stylesheet" href="components.css?v=21">
+<link rel="stylesheet" href="tokens.css?v=22">
+<link rel="stylesheet" href="components.css?v=22">
 </head>
 <body>
 <!-- Phosphor Icons (duotone), MIT lisansı: phosphoricons.com -->
@@ -50,7 +54,7 @@
   <section id="install" class="screen hide">
     <header class="topbar"><div class="t-brand">Sifon</div></header>
     <div class="block block--form stack">
-      <img class="app-icon" src="icons/icon-192.png" alt="" width="72" height="72">
+      <img class="app-icon" src="icons/app-192.png" alt="" width="72" height="72">
       <div class="stack stack--tight">
         <h1 class="t-heading">Önce ana ekrana ekle</h1>
         <p class="t-soft">Sifon ana ekrandan açılınca çalışır. Bildirimler de ancak öyle gelir.</p>
@@ -108,7 +112,7 @@
     <div class="block block--form stack">
       <div class="stack stack--tight">
         <h1 class="t-heading">Kodu gir</h1>
-        <p class="t-soft">Sevgilinin ekranındaki 6 harflik kodu yaz.</p>
+        <p class="t-soft">Sevgilinin ekranındaki 6 harflik kodu yaz. Sifon'u silip yeniden kurduysan kendi kodunu ve aynı adını yaz, eşleşmen geri gelir.</p>
       </div>
       <input class="input code-input" id="codeInput" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="K7P-2QX">
       <p class="field-error hide" id="codeError"></p>
@@ -251,7 +255,7 @@
   <div class="toast" id="status" role="status" aria-live="polite"></div>
 
 </div>
-<script src="store.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="store.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
