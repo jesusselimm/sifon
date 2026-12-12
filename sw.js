@@ -1,7 +1,7 @@
 // Uygulama kabuğunu önbellekte tutar, ntfy.sh'ten gelen Web Push bildirimlerini gösterir.
-importScripts("store.js?v=20");
-const CACHE = "sifon-v20";
-const SHELL = ["./", "index.html", "tokens.css?v=20", "components.css?v=20", "store.js?v=20", "app.js?v=20", "sounds/cis.mp3?v=1", "sounds/kakis.mp3?v=1", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
+importScripts("store.js?v=21");
+const CACHE = "sifon-v21";
+const SHELL = ["./", "index.html", "tokens.css?v=21", "components.css?v=21", "store.js?v=21", "app.js?v=21", "sounds/cis.mp3?v=1", "sounds/kakis.mp3?v=1", "manifest.webmanifest", "icons/icon.svg", "icons/apple-touch-icon.png"];
 const EMOJI = { droplet: "💧", poop: "💩", toilet: "🚽", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔", tada: "🎉",
   white_check_mark: "✅", iphone: "📱", rotating_light: "🚨" };
 

@@ -290,7 +290,14 @@ const SOUNDS = { toilet: "sounds/cis.mp3?v=1", poop: "sounds/kakis.mp3?v=1" };
 let actx, curSrc = null, unheard = null, lastThem = null;
 const decoded = {}, loading = {};
 const soundOn = () => localStorage.getItem("sound") !== "off";
-const audio = () => (actx ||= new (window.AudioContext || window.webkitAudioContext)());
+// iPhone'da sessiz anahtarı açıkken web sesleri kısılır. "playback" oturumu medya sesi gibi çalar (Safari 17+).
+function audio() {
+  if (!actx) {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return actx;
+}
 // Dosyaları önceden çöz: çalma anı dokunuşa denk gelsin, beklemesin.
 function preloadSounds() {
   try {
