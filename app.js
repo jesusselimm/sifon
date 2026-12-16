@@ -1,6 +1,8 @@
-const NTFY = "https://ntfy.sh";
-// ntfy.sh'in herkese açık Web Push anahtarı (https://ntfy.sh/config.js → web_push_public_key)
-const VAPID = "BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc";
+// Kendi sunucumuz (relay/worker.js, Cloudflare). ntfy.sh tarayıcıdan yazmayı engellediği için
+// ntfy'nin kullandığımız kısmını aynı biçimde o sunuyor. Yerelde denerken yerel sunucuya gider.
+const NTFY = location.hostname === "127.0.0.1" ? "http://127.0.0.1:8787" : "https://sifon-relay.jesusselimm.workers.dev";
+// Sunucunun Web Push açık anahtarı (özel anahtar Cloudflare'de gizli değişken)
+const VAPID = "BHWOBMw4MKhof81LEhbfISAa5_mNTjr6rdz_Dce56mIiIfUVidjBAbgv1cBrbRWk0qA2M5m6dqQUr8OcuMPXT18";
 const APP_URL = location.origin + location.pathname;
 const MSGS = {
   toilet: { i: "drop",             t: "çişte",                   tags: "droplet",                sent: "Çiş bildirildi" },
@@ -125,9 +127,9 @@ async function joinPair() {
 // Yoklama: kimsenin abone olmadığı "-k" konusuna adını ve rolünü bırakır (bildirim üretmez).
 // Uygulama silinip yeniden kurulursa kodla geri dönmek bunu kullanır. 6 saatte bir yeter.
 function beacon() {
-  if (!cfg.code || Date.now() - (+localStorage.getItem("beaconAt") || 0) < 6 * 3600e3) return;
+  if (!cfg.code || Date.now() - (+localStorage.getItem("beaconAt2") || 0) < 6 * 3600e3) return;
   publish({ topic: `${cfg.code}-k`, title: nameOf(cfg.role), message: cfg.role, tags: ["k_beacon"] })
-    .then(r => { if (r.ok) localStorage.setItem("beaconAt", String(Date.now())); }).catch(() => {});
+    .then(r => { if (r.ok) localStorage.setItem("beaconAt2", String(Date.now())); }).catch(() => {});
 }
 function afterPair() {
   if (pushSupported() && Notification.permission !== "granted") {
@@ -186,7 +188,11 @@ async function enablePush(silent = false) {
     const perm = silent ? Notification.permission : await Notification.requestPermission();
     if (perm !== "granted") { updPushUI(); updPushHint(); return false; }
     const reg = await navigator.serviceWorker.ready;
-    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }));
+    let sub = await reg.pushManager.getSubscription();
+    // Anahtar değiştiyse (ntfy'den kendi sunucumuza geçiş) eski abonelik yeni sunucuyla çalışmaz: yenile.
+    if (sub && localStorage.getItem("pushKey") !== VAPID) { await sub.unsubscribe().catch(() => {}); sub = null; }
+    sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+    localStorage.setItem("pushKey", VAPID);
     const s = sub.toJSON();
     const r = await fetch(`${NTFY}/v1/webpush`, { method: "POST", body: JSON.stringify({ endpoint: s.endpoint, auth: s.keys.auth, p256dh: s.keys.p256dh, topics: [topic(cfg.role)] }) });
     if (!r.ok) throw new Error("sunucu " + r.status);

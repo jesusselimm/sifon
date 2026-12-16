@@ -1,0 +1,9 @@
+name = "sifon-relay"
+main = "worker.js"
+compatibility_date = "2026-04-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sifon"
+database_id = "785ac95b-7218-40bf-98b8-b4a266319d8b"

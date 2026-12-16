@@ -1,7 +1,7 @@
-// Uygulama kabuğunu önbellekte tutar, ntfy.sh'ten gelen Web Push bildirimlerini gösterir.
-importScripts("store.js?v=23");
-const CACHE = "sifon-v23";
-const SHELL = ["./", "index.html", "tokens.css?v=23", "components.css?v=23", "store.js?v=23", "app.js?v=23", "sounds/cis.mp3?v=1", "sounds/kakis.mp3?v=1", "manifest.webmanifest", "icons/touch-180.png"];
+// Uygulama kabuğunu önbellekte tutar, Sifon sunucusundan (relay/worker.js) gelen Web Push bildirimlerini gösterir.
+importScripts("store.js?v=24");
+const CACHE = "sifon-v24";
+const SHELL = ["./", "index.html", "tokens.css?v=24", "components.css?v=24", "store.js?v=24", "app.js?v=24", "sounds/cis.mp3?v=1", "sounds/kakis.mp3?v=1", "manifest.webmanifest", "icons/touch-180.png"];
 const EMOJI = { droplet: "💧", poop: "💩", toilet: "🚽", door: "🚪", hourglass_flowing_sand: "⏳", roll_of_paper: "🧻", bell: "🔔", tada: "🎉",
   white_check_mark: "✅", iphone: "📱", rotating_light: "🚨" };
 
@@ -15,7 +15,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.hostname === "ntfy.sh") return;
+  if (e.request.method !== "GET" || url.hostname === "ntfy.sh" || url.hostname.endsWith(".workers.dev") || url.port === "8787") return;
   const own = url.origin === location.origin;
   const nav = e.request.mode === "navigate";
   // İkonlara ve manifeste hiç karışma: iOS "Ana Ekrana Ekle" sırasında bunları doğrudan alsın.
@@ -33,7 +33,7 @@ self.addEventListener("fetch", e => {
   );
 });
 
-// ntfy.sh Web Push yükü: { event: "message", message: {...} } veya { event: "subscription_expiring" }
+// Push yükü (ntfy biçimiyle aynı): { event: "message", message: {...} }
 // iOS her push'ta bildirim gösterilmesini şart koşar, o yüzden her durumda bir bildirim gösterilir.
 self.addEventListener("push", e => {
   let d = {};
